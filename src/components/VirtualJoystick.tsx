@@ -35,30 +35,30 @@ export function VirtualJoystick({
   const deadZonePercent = Math.round(deadZone * 100);
 
   return (
-    <section className="glass-panel flex flex-col rounded-2xl p-3">
+    <section className="glass-panel flex flex-col rounded-md p-2.5">
       <div className="mb-1.5 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <div className="flex h-6 w-6 items-center justify-center rounded-lg border border-cyan-400/25 bg-cyan-500/10 text-cyan-300">
+          <div className="flex h-6 w-6 items-center justify-center rounded border border-[var(--border-hairline)] bg-[var(--bg-secondary)] text-[var(--text-primary)]">
             <Crosshair className="h-3.5 w-3.5" />
           </div>
-          <h2 className="text-xs font-bold tracking-wider text-white uppercase">
+          <h2 className="text-[11px] font-semibold tracking-wider text-[var(--text-primary)] uppercase">
             Virtual Joystick
           </h2>
         </div>
 
         <span
           data-testid="joystick-direction-badge"
-          className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider ${
+          className={`rounded border px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider ${
             joystick.direction === 's'
-              ? 'border-slate-700 bg-slate-900/80 text-slate-300'
-              : 'border-cyan-400/50 bg-cyan-500/15 text-cyan-200 shadow-[0_0_12px_rgba(34,211,238,0.25)]'
+              ? 'border-[var(--border-hairline)] bg-[var(--bg-secondary)] text-[var(--text-primary)]'
+              : 'border-[var(--accent)] bg-[var(--accent-tint)] text-[var(--accent-text)]'
           }`}
         >
           {DIRECTION_LABELS[joystick.direction]}
         </span>
       </div>
 
-      {/* Circular 3D-Styled Joystick Well */}
+      {/* Circular Industrial Machined Joystick Well */}
       <div className="my-1 flex items-center justify-center">
         <div
           ref={padRef}
@@ -67,53 +67,56 @@ export function VirtualJoystick({
           aria-label="Virtual RC Joystick"
           onContextMenu={(e) => e.preventDefault()}
           {...handlers}
-          className={`relative flex h-44 w-44 touch-none select-none items-center justify-center rounded-full border-2 transition-all ${
+          style={{
+            boxShadow: disabled ? undefined : 'var(--joy-well-shadow)',
+          }}
+          className={`relative flex h-44 w-44 touch-none select-none items-center justify-center rounded-full border-2 transition-colors ${
             disabled
-              ? 'cursor-not-allowed border-slate-700/60 bg-slate-950/60 opacity-55'
+              ? 'cursor-not-allowed border-[var(--border-hairline)] bg-[var(--surface-disabled)] opacity-60'
               : joystick.active
-                ? 'cursor-grabbing border-cyan-400/70 bg-[radial-gradient(circle_at_center,#0b1d3d_0%,#030816_72%)] shadow-[0_0_32px_rgba(34,211,238,0.28),inset_0_10px_24px_rgba(0,0,0,0.9)]'
-                : 'cursor-grab border-cyan-500/35 bg-[radial-gradient(circle_at_center,#091733_0%,#030816_72%)] shadow-[0_12px_24px_rgba(0,0,0,0.65),inset_0_10px_24px_rgba(0,0,0,0.85)] hover:border-cyan-400/55'
+                ? 'cursor-grabbing border-[var(--accent)] bg-[var(--joy-well-active-bg)]'
+                : 'cursor-grab border-[var(--joy-well-border)] bg-[var(--joy-well-bg)] hover:border-[var(--border-strong)]'
           }`}
         >
-          <div className="pointer-events-none absolute inset-2 rounded-full border border-cyan-400/20" />
+          <div className="pointer-events-none absolute inset-2.5 rounded-full border border-[var(--border-hairline)]" />
           <div
-            className="pointer-events-none absolute h-[86%] w-px rotate-45 bg-gradient-to-b from-transparent via-cyan-400/25 to-transparent"
+            className="pointer-events-none absolute h-[86%] w-px rotate-45 bg-[var(--joy-crosshair)]"
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute h-[86%] w-px -rotate-45 bg-gradient-to-b from-transparent via-cyan-400/25 to-transparent"
+            className="pointer-events-none absolute h-[86%] w-px -rotate-45 bg-[var(--joy-crosshair)]"
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute rounded-full border border-dashed border-cyan-300/40 bg-cyan-500/[0.04]"
+            className="pointer-events-none absolute rounded-full border border-dashed border-[var(--text-secondary)]/60 bg-[var(--text-primary)]/[0.04]"
             style={{ width: `${deadZone * 100}%`, height: `${deadZone * 100}%` }}
             aria-hidden="true"
           />
 
           <span
             className={`pointer-events-none absolute top-1.5 font-mono text-[9px] font-bold tracking-widest ${
-              joystick.direction === 'f' ? 'text-cyan-300' : 'text-slate-500'
+              joystick.direction === 'f' ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'
             }`}
           >
             FWD
           </span>
           <span
             className={`pointer-events-none absolute bottom-1.5 font-mono text-[9px] font-bold tracking-widest ${
-              joystick.direction === 'b' ? 'text-cyan-300' : 'text-slate-500'
+              joystick.direction === 'b' ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'
             }`}
           >
             REV
           </span>
           <span
             className={`pointer-events-none absolute left-2 font-mono text-[9px] font-bold tracking-widest ${
-              joystick.direction === 'l' ? 'text-cyan-300' : 'text-slate-500'
+              joystick.direction === 'l' ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'
             }`}
           >
             L
           </span>
           <span
             className={`pointer-events-none absolute right-2 font-mono text-[9px] font-bold tracking-widest ${
-              joystick.direction === 'r' ? 'text-cyan-300' : 'text-slate-500'
+              joystick.direction === 'r' ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'
             }`}
           >
             R
@@ -121,7 +124,7 @@ export function VirtualJoystick({
 
           {joystick.active && (
             <div
-              className="pointer-events-none absolute h-1 origin-left rounded-full bg-gradient-to-r from-cyan-500/20 to-cyan-300/75"
+              className="pointer-events-none absolute h-1 origin-left rounded-full bg-[var(--accent)]"
               style={{
                 width: `${Math.hypot(puckX, puckY)}px`,
                 left: '50%',
@@ -132,8 +135,8 @@ export function VirtualJoystick({
             />
           )}
 
-          <div className="pointer-events-none flex h-5 w-5 items-center justify-center rounded-full border border-slate-700/80 bg-slate-900/90">
-            <div className="h-1.5 w-1.5 rounded-full bg-cyan-400/50" />
+          <div className="pointer-events-none flex h-5 w-5 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-panel)]">
+            <div className="h-1.5 w-1.5 rounded-full bg-[var(--text-primary)]" />
           </div>
 
           <div
@@ -142,18 +145,18 @@ export function VirtualJoystick({
               joystick.active ? 'duration-0' : 'duration-150 ease-out'
             } ${
               disabled
-                ? 'border-slate-600 bg-slate-800/90'
+                ? 'border-[var(--border-strong)] bg-[var(--border-hairline)]'
                 : joystick.direction !== 's'
-                  ? 'border-cyan-200 bg-[radial-gradient(circle_at_30%_30%,#67e8f9,#0284c7_65%,#0c4a6e)] shadow-[0_8px_18px_rgba(0,0,0,0.75),0_0_22px_rgba(34,211,238,0.7)]'
-                  : 'border-cyan-400/70 bg-[radial-gradient(circle_at_30%_30%,#475569,#1e293b_65%,#0f172a)] shadow-[0_8px_18px_rgba(0,0,0,0.8),inset_0_2px_4px_rgba(255,255,255,0.2)]'
+                  ? 'border-[var(--accent-border)] bg-[var(--accent)] shadow-[0_4px_10px_rgba(0,0,0,0.3)]'
+                  : 'border-[var(--joy-puck-idle-border)] bg-[var(--joy-puck-idle)] shadow-[0_4px_10px_rgba(0,0,0,0.28)]'
             }`}
             style={{ transform: `translate3d(${puckX}px, ${puckY}px, 0)` }}
           >
-            <div className="h-4 w-4 rounded-full border border-white/35 bg-white/15" />
+            <div className="h-3.5 w-3.5 rounded-full border border-[#FFFFFF]/35 bg-[#FFFFFF]/15" />
           </div>
 
           {disabled && (
-            <div className="pointer-events-none absolute inset-x-4 bottom-5 rounded-md border border-slate-700/70 bg-slate-950/90 px-2 py-0.5 text-center font-mono text-[9px] text-slate-300">
+            <div className="pointer-events-none absolute inset-x-4 bottom-5 rounded border border-[var(--border-hairline)] bg-[var(--surface-panel)]/95 px-2 py-0.5 text-center font-mono text-[9px] font-semibold text-[var(--text-primary)]">
               {emergencyStopped ? 'LOCKED BY E-STOP' : !connected ? 'CONNECT ESP32' : 'DISABLED'}
             </div>
           )}
@@ -161,11 +164,11 @@ export function VirtualJoystick({
       </div>
 
       {/* Compact Vector & Dead-Zone Row */}
-      <div className="mt-1 flex items-center gap-2 border-t border-slate-800/80 pt-1.5 text-[10px]">
-        <span className="shrink-0 font-mono text-slate-400">
+      <div className="mt-1 flex items-center gap-2 border-t border-[var(--border-hairline)] pt-1.5 text-[10px]">
+        <span className="shrink-0 font-mono tabular-nums text-[var(--text-secondary)]">
           ({joystick.x.toFixed(1)},{joystick.y.toFixed(1)})
         </span>
-        <SlidersHorizontal className="h-3 w-3 shrink-0 text-slate-400" />
+        <SlidersHorizontal className="h-3 w-3 shrink-0 text-[var(--text-secondary)]" />
         <input
           id="deadzone-slider"
           aria-label="Joystick dead zone"
@@ -177,7 +180,9 @@ export function VirtualJoystick({
           onChange={(e) => onDeadZoneChange(Number(e.target.value) / 100)}
           className="cyber-slider w-full"
         />
-        <span className="shrink-0 font-mono text-cyan-300">DZ {deadZonePercent}%</span>
+        <span className="shrink-0 font-mono font-semibold tabular-nums text-[var(--text-primary)]">
+          DZ {deadZonePercent}%
+        </span>
       </div>
     </section>
   );

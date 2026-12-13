@@ -148,24 +148,24 @@ export function DirectionControls({
 
   const dpadBtnClass = (dir: MotorDirection) => {
     const isActive = currentCommand === dir;
-    return `flex h-11 w-full touch-none select-none items-center justify-center gap-1 rounded-xl border text-xs font-semibold transition-all ${
+    return `flex h-10 w-full touch-none select-none items-center justify-center gap-1 rounded border text-xs font-semibold transition-colors ${
       disabled
-        ? 'cursor-not-allowed border-slate-800 bg-slate-900/40 text-slate-600'
+        ? 'cursor-not-allowed border-[var(--border-hairline)] bg-[var(--surface-disabled)] text-[var(--text-secondary)]/55'
         : isActive
-          ? 'border-cyan-300 bg-gradient-to-b from-cyan-500/35 to-blue-600/35 text-white shadow-[0_0_18px_rgba(34,211,238,0.4)] scale-[0.98]'
-          : 'border-cyan-500/25 bg-slate-900/80 text-slate-200 hover:border-cyan-400/50 hover:bg-slate-800/90 active:scale-[0.97]'
+          ? 'border-[var(--accent-border)] bg-[var(--accent)] text-[#FFFFFF] translate-y-px'
+          : 'border-[var(--border-hairline)] bg-[var(--surface-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] active:translate-y-px'
     }`;
   };
 
   return (
-    <section className="glass-panel rounded-2xl p-3">
+    <section className="glass-panel rounded-md p-2.5">
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <div className="flex h-6 w-6 items-center justify-center rounded-lg border border-blue-400/25 bg-blue-500/10 text-blue-300">
+          <div className="flex h-6 w-6 items-center justify-center rounded border border-[var(--border-hairline)] bg-[var(--bg-secondary)] text-[var(--text-primary)]">
             <Gamepad2 className="h-3.5 w-3.5" />
           </div>
           <div>
-            <h2 className="text-xs font-bold tracking-wider text-white uppercase">
+            <h2 className="text-[11px] font-semibold tracking-wider text-[var(--text-primary)] uppercase">
               Directional Pad
             </h2>
           </div>
@@ -174,10 +174,10 @@ export function DirectionControls({
         <button
           type="button"
           onClick={() => setKeyboardEnabled((v) => !v)}
-          className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[10px] font-medium transition ${
+          className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px] font-medium transition-colors ${
             keyboardEnabled
-              ? 'border-cyan-400/35 bg-cyan-500/10 text-cyan-200'
-              : 'border-slate-700 bg-slate-900/60 text-slate-400'
+              ? 'border-[var(--status-success-border)] bg-[var(--status-success-tint)] text-[var(--status-success-text)]'
+              : 'border-[var(--border-hairline)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]'
           }`}
           title="Toggle WASD / Arrow keyboard drive"
         >
@@ -225,10 +225,10 @@ export function DirectionControls({
           data-testid="dpad-stop"
           onContextMenu={(e) => e.preventDefault()}
           onClick={onManualStop}
-          className={`flex h-11 w-full touch-none select-none items-center justify-center gap-1 rounded-xl border text-xs font-bold transition-all active:scale-95 ${
+          className={`flex h-10 w-full touch-none select-none items-center justify-center gap-1 rounded border text-xs font-bold transition-colors active:translate-y-px ${
             currentCommand === 's'
-              ? 'border-rose-400/50 bg-rose-500/20 text-rose-100'
-              : 'border-rose-500/45 bg-rose-600/25 text-white hover:bg-rose-600/40'
+              ? 'border-[var(--status-error-border)] bg-[var(--status-error-tint)] text-[var(--status-error-text)]'
+              : 'border-[#A83830] bg-[#C7463D] text-[#FFFFFF] hover:bg-[#B23B33]'
           }`}
         >
           <Octagon className="h-4 w-4" />
@@ -269,15 +269,15 @@ export function DirectionControls({
       </div>
 
       {/* Keyboard & Keepalive Footer */}
-      <div className="mt-2 flex items-center justify-between gap-2 border-t border-slate-800/80 pt-1.5 font-mono text-[10px] text-slate-400">
+      <div className="mt-2 flex items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-1.5 font-mono text-[10px] text-[var(--text-secondary)]">
         <span>
-          <span className="text-slate-200">WASD/Arrows</span> ·{' '}
-          <span className="text-rose-300">Space=E-STOP</span>
+          <span className="font-semibold text-[var(--text-primary)]">WASD/Arrows</span> ·{' '}
+          <span className="font-semibold text-[var(--status-error-text)]">Space=E-STOP</span>
         </span>
-        <span className="flex items-center gap-1">
+        <span className="flex items-center gap-1 tabular-nums">
           <span
             className={`h-1.5 w-1.5 rounded-full ${
-              isKeepAliveActive ? 'animate-ping bg-cyan-400' : 'bg-slate-600'
+              isKeepAliveActive ? 'bg-[var(--accent)]' : 'bg-[var(--border-strong)]'
             }`}
           />
           {isKeepAliveActive ? `${ESP32_DEFAULTS.KEEPALIVE_INTERVAL_MS}ms` : 'IDLE'}

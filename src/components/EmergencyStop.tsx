@@ -17,26 +17,24 @@ export function EmergencyStop({
 }: EmergencyStopProps) {
   return (
     <section
-      className={`glass-panel rounded-2xl p-3 transition-all ${
-        emergencyStopped
-          ? 'border-red-500/60 shadow-[0_0_28px_rgba(239,68,68,0.22)]'
-          : ''
+      className={`glass-panel rounded-md p-2.5 transition-colors ${
+        emergencyStopped ? 'border-[var(--status-error)] ring-1 ring-[var(--status-error)]/35' : ''
       }`}
     >
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <AlertOctagon className="h-4 w-4 text-rose-400" />
-          <h2 className="text-xs font-bold tracking-wider text-white uppercase">
+          <AlertOctagon className="h-4 w-4 text-[var(--status-error-text)]" />
+          <h2 className="text-[11px] font-semibold tracking-wider text-[var(--text-primary)] uppercase">
             Safety Interlock
           </h2>
         </div>
 
         <span
           data-testid="estop-state-badge"
-          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-bold tracking-wider uppercase ${
+          className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[9px] font-semibold tracking-wider uppercase ${
             emergencyStopped
-              ? 'border-red-400/60 bg-red-500/20 text-red-200'
-              : 'border-emerald-400/30 bg-emerald-500/10 text-emerald-300'
+              ? 'border-[var(--status-error-border)] bg-[var(--status-error-tint)] text-[var(--status-error-text)]'
+              : 'border-[var(--status-success-border)] bg-[var(--status-success-tint)] text-[var(--status-success-text)]'
           }`}
         >
           {emergencyStopped ? (
@@ -55,13 +53,13 @@ export function EmergencyStop({
         type="button"
         data-testid="emergency-stop-button"
         onClick={onTriggerEmergencyStop}
-        className={`flex w-full items-center justify-center gap-2 rounded-xl border-2 px-3 py-2.5 text-sm font-extrabold tracking-[0.14em] text-white uppercase transition-all active:scale-[0.98] ${
+        className={`flex w-full items-center justify-center gap-2 rounded border-2 px-3 py-2 text-xs font-bold tracking-[0.12em] text-[#FFFFFF] uppercase transition-colors active:translate-y-px sm:text-sm ${
           emergencyStopped
-            ? 'border-red-300 bg-gradient-to-b from-red-600 to-red-700 shadow-[0_0_26px_rgba(239,68,68,0.55)]'
-            : 'border-red-500/75 bg-gradient-to-b from-red-600/90 to-red-700/90 shadow-[0_10px_24px_-10px_rgba(239,68,68,0.65)] hover:border-red-400 hover:from-red-500 hover:to-red-600'
+            ? 'border-[#8D2C25] bg-[#9E322A] ring-2 ring-[#C7463D]/35'
+            : 'border-[#A83830] bg-[#C7463D] hover:bg-[#B23B33]'
         }`}
       >
-        <OctagonX className="h-5 w-5 shrink-0" />
+        <OctagonX className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
         <span>{emergencyStopped ? 'E-STOP ENGAGED' : 'EMERGENCY STOP'}</span>
       </button>
 
@@ -71,7 +69,7 @@ export function EmergencyStop({
             type="button"
             data-testid="release-estop-button"
             onClick={onReleaseEmergencyStop}
-            className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-amber-400/45 bg-amber-500/20 px-3 py-1.5 text-[11px] font-bold tracking-wider text-amber-100 uppercase transition hover:bg-amber-500/30"
+            className="flex w-full items-center justify-center gap-1.5 rounded border border-[var(--status-warning-border)] bg-[var(--status-warning-tint)] px-3 py-1.5 text-[11px] font-semibold tracking-wider text-[var(--status-warning-text)] uppercase transition-colors hover:opacity-90"
           >
             <Unlock className="h-3.5 w-3.5" />
             Release Latch (Stays Stopped)
@@ -81,9 +79,9 @@ export function EmergencyStop({
             type="button"
             data-testid="manual-stop-button"
             onClick={onManualStop}
-            className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-600/70 bg-slate-900/80 px-3 py-1.5 text-[11px] font-semibold tracking-wider text-slate-200 uppercase transition hover:border-cyan-400/45 hover:bg-slate-800 hover:text-white"
+            className="flex w-full items-center justify-center gap-1.5 rounded border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-3 py-1.5 text-[11px] font-semibold tracking-wider text-[var(--text-primary)] uppercase transition-colors hover:border-[var(--status-error-border)] hover:bg-[var(--surface-hover)]"
           >
-            <OctagonX className="h-3.5 w-3.5 text-rose-400" />
+            <OctagonX className="h-3.5 w-3.5 text-[var(--status-error-text)]" />
             Manual STOP (/cmd?m=s) {!connected ? '(Offline)' : ''}
           </button>
         )}

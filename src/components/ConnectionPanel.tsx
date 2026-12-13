@@ -117,42 +117,42 @@ export function ConnectionPanel({
   const lastCommTime = lastSuccessfulCommunicationAt ?? snapshot.lastSuccessAt;
 
   return (
-    <section className="glass-panel shrink-0 rounded-2xl p-3">
+    <section className="glass-panel shrink-0 rounded-md p-2.5">
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <div className="flex h-6 w-6 items-center justify-center rounded-lg border border-cyan-400/25 bg-cyan-500/10 text-cyan-300">
+          <div className="flex h-6 w-6 items-center justify-center rounded border border-[var(--border-hairline)] bg-[var(--bg-secondary)] text-[var(--text-primary)]">
             <Wifi className="h-3.5 w-3.5" />
           </div>
-          <h2 className="text-xs font-bold tracking-wider text-white uppercase">
+          <h2 className="text-[11px] font-semibold tracking-wider text-[var(--text-primary)] uppercase">
             Connection &amp; Diagnostics
           </h2>
         </div>
 
         <span
           data-testid="connection-status-badge"
-          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[9px] font-semibold uppercase ${
+          className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[9px] font-semibold uppercase ${
             isConnected
-              ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-300'
+              ? 'border-[var(--status-success-border)] bg-[var(--status-success-tint)] text-[var(--status-success-text)]'
               : isReconnecting
-                ? 'border-amber-400/40 bg-amber-500/15 text-amber-200'
+                ? 'border-[var(--status-warning-border)] bg-[var(--status-warning-tint)] text-[var(--status-warning-text)]'
                 : isConnecting
-                  ? 'border-cyan-400/35 bg-cyan-500/15 text-cyan-300'
+                  ? 'border-[var(--accent)]/45 bg-[var(--accent-tint)] text-[var(--accent-text)]'
                   : status === 'error'
-                    ? 'border-rose-400/35 bg-rose-500/15 text-rose-300'
-                    : 'border-slate-600/50 bg-slate-800/70 text-slate-300'
+                    ? 'border-[var(--status-error-border)] bg-[var(--status-error-tint)] text-[var(--status-error-text)]'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]'
           }`}
         >
           <span
             className={`h-1.5 w-1.5 rounded-full ${
               isConnected
-                ? 'bg-emerald-400'
+                ? 'bg-[var(--status-success)]'
                 : isReconnecting
-                  ? 'animate-ping bg-amber-400'
+                  ? 'bg-[var(--status-warning)]'
                   : isConnecting
-                    ? 'animate-ping bg-cyan-400'
+                    ? 'bg-[var(--accent)]'
                     : status === 'error'
-                      ? 'bg-rose-400'
-                      : 'bg-slate-400'
+                      ? 'bg-[var(--status-error)]'
+                      : 'bg-[var(--text-secondary)]'
             }`}
           />
           {badgeLabel}
@@ -174,7 +174,7 @@ export function ConnectionPanel({
                 disabled={isConnecting || isConnected || isReconnecting}
                 onChange={(e) => onIpAddressChange(e.target.value)}
                 placeholder="192.168.4.1"
-                className="w-full rounded-lg border border-slate-700/80 bg-slate-950/80 px-2 py-1.5 pr-6 font-mono text-[11px] text-cyan-100 outline-none focus:border-cyan-400/60 disabled:opacity-60"
+                className="w-full rounded border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-2 py-1 pr-6 font-mono text-[11px] tabular-nums text-[var(--text-primary)] outline-none focus:border-[var(--accent)] disabled:bg-[var(--surface-disabled)] disabled:text-[var(--text-secondary)]"
               />
               <button
                 type="button"
@@ -183,7 +183,7 @@ export function ConnectionPanel({
                   isConnecting || isConnected || isReconnecting || ipAddress === ESP32_DEFAULTS.IP
                 }
                 title="Reset to 192.168.4.1"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-cyan-300 disabled:opacity-30"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)] hover:text-[var(--accent)] disabled:opacity-35"
               >
                 <RotateCcw className="h-3 w-3" />
               </button>
@@ -199,7 +199,7 @@ export function ConnectionPanel({
               value={transportMode}
               disabled={isConnecting || isConnected || isReconnecting}
               onChange={(e) => onTransportModeChange(e.target.value as TransportMode)}
-              className="w-full rounded-lg border border-slate-700/80 bg-slate-950/80 px-2 py-1.5 font-mono text-[11px] text-slate-200 outline-none focus:border-cyan-400/60 disabled:opacity-60"
+              className="w-full rounded border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-2 py-1 font-mono text-[11px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)] disabled:bg-[var(--surface-disabled)] disabled:text-[var(--text-secondary)]"
             >
               <option value="proxy" disabled={proxyAvailable === false}>
                 Vite Proxy (/api/esp32)
@@ -212,33 +212,47 @@ export function ConnectionPanel({
 
         {/* Configurable Timeouts */}
         <div className="grid grid-cols-2 gap-1.5 font-mono text-[10px]">
-          <label className="flex items-center justify-between gap-1 rounded-lg border border-slate-800 bg-slate-950/60 px-2 py-1 text-slate-400">
+          <label className="flex items-center justify-between gap-1 rounded border border-[var(--border-hairline)] bg-[var(--bg-secondary)] px-2 py-1 text-[var(--text-secondary)]">
             <span>PROBE TO:</span>
             <select
               aria-label="Connection probe timeout"
               value={connectionTimeoutMs}
               disabled={isConnecting}
               onChange={(e) => onConnectionTimeoutChange(Number(e.target.value))}
-              className="bg-transparent text-cyan-200 outline-none"
+              className="bg-transparent font-semibold tabular-nums text-[var(--text-primary)] outline-none"
             >
-              <option value={1500} className="bg-slate-900">1500ms</option>
-              <option value={3000} className="bg-slate-900">3000ms</option>
-              <option value={5000} className="bg-slate-900">5000ms</option>
+              <option value={1500} className="bg-[var(--surface-elevated)] text-[var(--text-primary)]">
+                1500ms
+              </option>
+              <option value={3000} className="bg-[var(--surface-elevated)] text-[var(--text-primary)]">
+                3000ms
+              </option>
+              <option value={5000} className="bg-[var(--surface-elevated)] text-[var(--text-primary)]">
+                5000ms
+              </option>
             </select>
           </label>
 
-          <label className="flex items-center justify-between gap-1 rounded-lg border border-slate-800 bg-slate-950/60 px-2 py-1 text-slate-400">
+          <label className="flex items-center justify-between gap-1 rounded border border-[var(--border-hairline)] bg-[var(--bg-secondary)] px-2 py-1 text-[var(--text-secondary)]">
             <span>CMD TO:</span>
             <select
               aria-label="Movement command timeout"
               value={commandTimeoutMs}
               onChange={(e) => onCommandTimeoutChange(Number(e.target.value))}
-              className="bg-transparent text-cyan-200 outline-none"
+              className="bg-transparent font-semibold tabular-nums text-[var(--text-primary)] outline-none"
             >
-              <option value={1000} className="bg-slate-900">1000ms</option>
-              <option value={2000} className="bg-slate-900">2000ms</option>
-              <option value={4000} className="bg-slate-900">4000ms</option>
-              <option value={8000} className="bg-slate-900">8000ms</option>
+              <option value={1000} className="bg-[var(--surface-elevated)] text-[var(--text-primary)]">
+                1000ms
+              </option>
+              <option value={2000} className="bg-[var(--surface-elevated)] text-[var(--text-primary)]">
+                2000ms
+              </option>
+              <option value={4000} className="bg-[var(--surface-elevated)] text-[var(--text-primary)]">
+                4000ms
+              </option>
+              <option value={8000} className="bg-[var(--surface-elevated)] text-[var(--text-primary)]">
+                8000ms
+              </option>
             </select>
           </label>
         </div>
@@ -250,7 +264,7 @@ export function ConnectionPanel({
             data-testid="connect-button"
             onClick={onConnect}
             disabled={isConnecting || isConnected}
-            className="flex items-center justify-center gap-1.5 rounded-lg border border-cyan-400/40 bg-gradient-to-r from-cyan-500/25 to-blue-600/30 px-2.5 py-1.5 text-xs font-semibold text-cyan-100 transition hover:from-cyan-500/35 hover:to-blue-600/40 disabled:cursor-not-allowed disabled:opacity-45"
+            className="flex items-center justify-center gap-1.5 rounded border border-[var(--accent-border)] bg-[var(--accent)] px-2.5 py-1.5 text-xs font-semibold text-[#FFFFFF] transition-colors hover:bg-[var(--accent-hover)] active:translate-y-px disabled:cursor-not-allowed disabled:border-[var(--border-hairline)] disabled:bg-[var(--bg-secondary)] disabled:text-[var(--text-secondary)]"
           >
             {isConnecting ? (
               <>
@@ -270,7 +284,7 @@ export function ConnectionPanel({
             data-testid="disconnect-button"
             onClick={onDisconnect}
             disabled={!canDisconnect}
-            className="flex items-center justify-center gap-1.5 rounded-lg border border-rose-500/40 bg-rose-600/15 px-2.5 py-1.5 text-xs font-semibold text-rose-100 transition hover:border-rose-400 hover:bg-rose-600/30 disabled:cursor-not-allowed disabled:border-slate-700 disabled:bg-slate-900/70 disabled:text-slate-500"
+            className="flex items-center justify-center gap-1.5 rounded border border-[var(--status-error-border)] bg-[var(--surface-elevated)] px-2.5 py-1.5 text-xs font-semibold text-[var(--status-error-text)] transition-colors hover:bg-[var(--status-error-tint)] active:translate-y-px disabled:cursor-not-allowed disabled:border-[var(--border-hairline)] disabled:bg-[var(--surface-disabled)] disabled:text-[var(--text-secondary)]/65"
           >
             <Link2Off className="h-3.5 w-3.5" />
             Disconnect
@@ -278,7 +292,7 @@ export function ConnectionPanel({
         </div>
 
         {transportNotice && (
-          <div className="flex items-start gap-1.5 rounded-lg border border-amber-400/35 bg-amber-500/10 px-2 py-1 text-[10px] text-amber-200">
+          <div className="flex items-start gap-1.5 rounded border border-[var(--status-warning-border)] bg-[var(--status-warning-tint)] px-2 py-1 text-[10px] text-[var(--status-warning-text)]">
             <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
             <span>{transportNotice}</span>
           </div>
@@ -290,26 +304,30 @@ export function ConnectionPanel({
             type="button"
             onClick={onRefreshWifiDiagnostics}
             title="Click to re-query Windows Wi-Fi adapter state (browser cannot override Windows power-save/auto-switch)"
-            className={`flex items-center justify-between gap-1 rounded-md border px-2 py-1 text-left ${
+            className={`flex items-center justify-between gap-1 rounded border px-2 py-1 text-left transition-colors ${
               wifiSsidMatches
-                ? 'border-cyan-500/25 bg-cyan-500/10 text-cyan-200'
-                : 'border-amber-500/35 bg-amber-500/15 text-amber-200'
+                ? 'border-[var(--status-success-border)] bg-[var(--status-success-tint)] text-[var(--text-primary)] hover:opacity-90'
+                : 'border-[var(--status-warning-border)] bg-[var(--status-warning-tint)] text-[var(--status-warning-text)] hover:opacity-90'
             }`}
           >
             <span className="flex min-w-0 items-center gap-1">
-              <CheckCircle2 className="h-3 w-3 shrink-0" />
-              <span className="truncate">{wifiLabel}</span>
+              <CheckCircle2
+                className={`h-3 w-3 shrink-0 ${
+                  wifiSsidMatches ? 'text-[var(--status-success)]' : 'text-[var(--status-warning)]'
+                }`}
+              />
+              <span className="truncate font-medium">{wifiLabel}</span>
             </span>
-            <RefreshCw className="h-2.5 w-2.5 shrink-0 opacity-70" />
+            <RefreshCw className="h-2.5 w-2.5 shrink-0 text-[var(--text-secondary)]" />
           </button>
 
           <div
-            className={`flex items-center gap-1 rounded-md border px-2 py-1 ${
+            className={`flex items-center gap-1 rounded border px-2 py-1 font-medium ${
               esp32Online
-                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
+                ? 'border-[var(--status-success-border)] bg-[var(--status-success-tint)] text-[var(--status-success-text)]'
                 : isReconnecting
-                  ? 'border-amber-500/35 bg-amber-500/10 text-amber-200'
-                  : 'border-slate-700/80 bg-slate-900/70 text-slate-400'
+                  ? 'border-[var(--status-warning-border)] bg-[var(--status-warning-tint)] text-[var(--status-warning-text)]'
+                  : 'border-[var(--border-hairline)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]'
             }`}
           >
             {esp32Online ? (
@@ -331,10 +349,10 @@ export function ConnectionPanel({
           </div>
 
           <div
-            className={`flex items-center gap-1 rounded-md border px-2 py-1 ${
+            className={`flex items-center gap-1 rounded border px-2 py-1 font-medium ${
               httpReachable
-                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
-                : 'border-slate-700/80 bg-slate-900/70 text-slate-400'
+                ? 'border-[var(--status-success-border)] bg-[var(--status-success-tint)] text-[var(--status-success-text)]'
+                : 'border-[var(--border-hairline)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]'
             }`}
           >
             {httpReachable ? (
@@ -347,52 +365,70 @@ export function ConnectionPanel({
             </span>
           </div>
 
-          <div className="flex items-center gap-1 rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-amber-200">
-            <ShieldAlert className="h-3 w-3 shrink-0" />
+          <div className="flex items-center gap-1 rounded border border-[var(--status-warning-border)] bg-[var(--status-warning-tint)] px-2 py-1 font-medium text-[var(--status-warning-text)]">
+            <ShieldAlert className="h-3 w-3 shrink-0 text-[var(--status-warning)]" />
             <span className="truncate">Motion Unverified</span>
           </div>
         </div>
 
         {/* Real-Time Diagnostic Grid */}
-        <div className="glass-subpanel grid grid-cols-3 gap-x-2 gap-y-1 rounded-xl p-2 font-mono text-[10px]">
+        <div className="glass-subpanel grid grid-cols-3 gap-x-2 gap-y-1.5 rounded p-2 font-mono text-[10px] tabular-nums">
           <div>
-            <div className="text-[9px] text-slate-500">DURATION</div>
-            <div className="text-cyan-200">
+            <div className="text-[9px] font-medium text-[var(--text-secondary)]">DURATION</div>
+            <div className="font-semibold text-[var(--text-primary)]">
               {connectedSince !== null ? formatDuration(connectedDurationSec) : '00:00:00'}
             </div>
           </div>
           <div>
-            <div className="text-[9px] text-slate-500">HEALTH (/status)</div>
-            <div className="text-emerald-300">
+            <div className="text-[9px] font-medium text-[var(--text-secondary)]">HEALTH (/status)</div>
+            <div className="font-semibold text-[var(--status-success-text)]">
               {healthCheckCount} OK · 5s
             </div>
           </div>
           <div>
-            <div className="text-[9px] text-slate-500">LAST COMM</div>
-            <div className="truncate text-slate-200">
+            <div className="text-[9px] font-medium text-[var(--text-secondary)]">LAST COMM</div>
+            <div className="truncate font-semibold text-[var(--text-primary)]">
               {lastCommTime ? new Date(lastCommTime).toLocaleTimeString() : '—'}
             </div>
           </div>
 
           <div>
-            <div className="text-[9px] text-slate-500">GET /</div>
-            <div className={verification.root.ok ? 'text-emerald-300' : 'text-slate-300'}>
+            <div className="text-[9px] font-medium text-[var(--text-secondary)]">GET /</div>
+            <div
+              className={
+                verification.root.ok
+                  ? 'font-semibold text-[var(--status-success-text)]'
+                  : 'text-[var(--text-secondary)]'
+              }
+            >
               {verification.root.ok
                 ? `${verification.root.httpStatus ?? 'OPQ'} · ${verification.root.latencyMs ?? '?'}ms`
                 : verification.root.errorCode ?? '—'}
             </div>
           </div>
           <div>
-            <div className="text-[9px] text-slate-500">GET /status</div>
-            <div className={verification.status.ok ? 'text-emerald-300' : 'text-slate-300'}>
+            <div className="text-[9px] font-medium text-[var(--text-secondary)]">GET /status</div>
+            <div
+              className={
+                verification.status.ok
+                  ? 'font-semibold text-[var(--status-success-text)]'
+                  : 'text-[var(--text-secondary)]'
+              }
+            >
               {verification.status.ok
                 ? `${verification.status.httpStatus ?? 'OPQ'} · ${verification.status.latencyMs ?? '?'}ms`
                 : verification.status.errorCode ?? '—'}
             </div>
           </div>
           <div>
-            <div className="text-[9px] text-slate-500">RECONNECTS</div>
-            <div className={isReconnecting ? 'text-amber-300' : 'text-slate-300'}>
+            <div className="text-[9px] font-medium text-[var(--text-secondary)]">RECONNECTS</div>
+            <div
+              className={
+                isReconnecting
+                  ? 'font-semibold text-[var(--status-warning-text)]'
+                  : 'text-[var(--text-primary)]'
+              }
+            >
               {isReconnecting
                 ? `#${reconnectAttempts}${nextRetryDelayMs ? ` (${Math.round(nextRetryDelayMs / 1000)}s)` : ''}`
                 : manuallyDisconnected
@@ -402,22 +438,32 @@ export function ConnectionPanel({
           </div>
 
           <div>
-            <div className="text-[9px] text-slate-500">LAST ENDPOINT</div>
-            <div className="truncate text-slate-200">{snapshot.lastHttpEndpoint ?? '—'}</div>
+            <div className="text-[9px] font-medium text-[var(--text-secondary)]">LAST ENDPOINT</div>
+            <div className="truncate font-semibold text-[var(--text-primary)]">
+              {snapshot.lastHttpEndpoint ?? '—'}
+            </div>
           </div>
           <div>
-            <div className="text-[9px] text-slate-500">RTT / AVG</div>
-            <div className="text-cyan-200">
+            <div className="text-[9px] font-medium text-[var(--text-secondary)]">RTT / AVG</div>
+            <div className="font-semibold text-[var(--text-primary)]">
               {snapshot.lastLatencyMs !== null ? `${snapshot.lastLatencyMs}ms` : '—'} /{' '}
               {snapshot.avgLatencyMs !== null ? `${snapshot.avgLatencyMs}ms` : '—'}
             </div>
           </div>
           <div>
-            <div className="text-[9px] text-slate-500">ACK / FAIL</div>
-            <div>
-              <span className="text-emerald-300">{snapshot.successfulRequestCount}</span>
-              <span className="text-slate-500"> / </span>
-              <span className={snapshot.failedRequestCount > 0 ? 'text-rose-300' : 'text-slate-400'}>
+            <div className="text-[9px] font-medium text-[var(--text-secondary)]">ACK / FAIL</div>
+            <div className="font-semibold">
+              <span className="text-[var(--status-success-text)]">
+                {snapshot.successfulRequestCount}
+              </span>
+              <span className="text-[var(--text-secondary)]"> / </span>
+              <span
+                className={
+                  snapshot.failedRequestCount > 0
+                    ? 'text-[var(--status-error-text)]'
+                    : 'text-[var(--text-secondary)]'
+                }
+              >
                 {snapshot.failedRequestCount}
               </span>
             </div>
@@ -427,10 +473,10 @@ export function ConnectionPanel({
         <p
           className={`truncate font-mono text-[10px] ${
             status === 'error'
-              ? 'text-rose-300'
+              ? 'font-medium text-[var(--status-error-text)]'
               : snapshot.delayedAckWarning || isReconnecting
-                ? 'text-amber-200'
-                : 'text-slate-400'
+                ? 'font-medium text-[var(--status-warning-text)]'
+                : 'text-[var(--text-secondary)]'
           }`}
           title={snapshot.delayedAckWarning ?? statusMessage}
         >

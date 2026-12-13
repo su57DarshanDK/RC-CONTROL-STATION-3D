@@ -10,10 +10,13 @@ import { Vehicle3D } from './components/Vehicle3D';
 import { VehicleStatus } from './components/VehicleStatus';
 import { VirtualJoystick } from './components/VirtualJoystick';
 import { useConnection } from './hooks/useConnection';
+import { useTheme } from './hooks/useTheme';
 import { useVehicleAnimation } from './hooks/useVehicleAnimation';
 import { ESP32_DEFAULTS, type CommandSource, type MotorDirection } from './types/controller';
 
 export function App() {
+  const { themePreference, resolvedTheme, setThemePreference } = useTheme();
+
   const {
     ipAddress,
     setIpAddress,
@@ -82,8 +85,8 @@ export function App() {
   }, [forceStop]);
 
   return (
-    <div className="robotics-grid-bg min-h-screen text-slate-100 xl:h-screen xl:overflow-hidden">
-      <div className="mx-auto flex h-full max-w-[1600px] flex-col gap-2.5 px-2.5 py-2.5 sm:px-4 sm:py-3">
+    <div className="robotics-grid-bg min-h-screen text-[var(--text-primary)] xl:h-screen xl:overflow-hidden">
+      <div className="mx-auto flex h-full max-w-[1640px] flex-col gap-2 px-2.5 py-2 sm:px-3.5 sm:py-2.5">
         {/* HEADER */}
         <Header
           connectionSnapshot={connectionSnapshot}
@@ -95,6 +98,8 @@ export function App() {
           lastLatencyMs={motorSnapshot.lastLatencyMs}
           ipAddress={ipAddress}
           transportMode={transportMode}
+          themePreference={themePreference}
+          onThemePreferenceChange={setThemePreference}
           onTriggerEmergencyStop={triggerEmergencyStop}
         />
 
@@ -124,15 +129,17 @@ export function App() {
             />
 
             {/* Compact Hardware Spec Strip */}
-            <section className="glass-panel shrink-0 rounded-xl px-3 py-2 font-mono text-[10px]">
-              <div className="mb-1 flex items-center justify-between text-slate-300">
-                <span className="flex items-center gap-1.5 font-sans text-[11px] font-bold tracking-wider text-white uppercase">
-                  <Wrench className="h-3 w-3 text-cyan-400" />
+            <section className="glass-panel shrink-0 rounded-md px-3 py-2 font-mono text-[10px]">
+              <div className="mb-1 flex items-center justify-between text-[var(--text-primary)]">
+                <span className="flex items-center gap-1.5 font-sans text-[11px] font-semibold tracking-wider text-[var(--text-primary)] uppercase">
+                  <Wrench className="h-3 w-3 text-[var(--accent)]" />
                   Hardware Config
                 </span>
-                <span className="text-amber-300">PWM 150/255 · 700ms TO</span>
+                <span className="font-semibold text-[var(--status-warning-text)]">
+                  PWM 150/255 · 700ms TO
+                </span>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-1 text-slate-400">
+              <div className="flex flex-wrap items-center justify-between gap-1 text-[var(--text-secondary)]">
                 <span>GPIO 4-7 IN · 8-9 EN</span>
                 <span>1-Side Stop Diff</span>
               </div>
@@ -154,6 +161,7 @@ export function App() {
               cameraResetNonce={cameraResetNonce}
               poseResetNonce={poseResetNonce}
               telemetry={telemetry}
+              theme={resolvedTheme}
               onTelemetryUpdate={setTelemetry}
               onSelectPreset={selectCameraPreset}
               onResetCamera={resetCamera}

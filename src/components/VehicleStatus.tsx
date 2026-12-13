@@ -49,25 +49,29 @@ export function VehicleStatus({
             : 'STANDBY';
 
   return (
-    <footer className="glass-panel shrink-0 rounded-2xl px-3 py-2 sm:px-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+    <footer className="glass-panel shrink-0 rounded-md px-3 py-1.5 sm:px-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tabular-nums">
         {/* Wi-Fi Status */}
         <div className="flex items-center gap-1.5">
-          <Wifi className={`h-3.5 w-3.5 ${browserOnline ? 'text-cyan-400' : 'text-amber-400'}`} />
-          <span className="text-slate-400">WI-FI:</span>
-          <span className="font-semibold text-slate-100">
+          <Wifi
+            className={`h-3.5 w-3.5 ${
+              browserOnline ? 'text-[var(--status-success)]' : 'text-[var(--status-warning)]'
+            }`}
+          />
+          <span className="text-[var(--text-secondary)]">WI-FI:</span>
+          <span className="font-semibold text-[var(--text-primary)]">
             {windowsWifi?.ok && windowsWifi.ssid
               ? `${windowsWifi.ssid}${windowsWifi.signal ? ` (${windowsWifi.signal})` : ''}`
               : `${ESP32_DEFAULTS.SSID} (${browserOnline ? 'UP' : 'OFFLINE'})`}
           </span>
-          <span className="text-slate-600">·</span>
+          <span className="text-[var(--border-hairline)]">|</span>
           <span
             className={
               connectionSnapshot.status === 'connected'
-                ? 'font-semibold text-emerald-300'
+                ? 'font-semibold text-[var(--status-success-text)]'
                 : connectionSnapshot.status === 'reconnecting'
-                  ? 'font-semibold text-amber-300'
-                  : 'text-slate-300'
+                  ? 'font-semibold text-[var(--status-warning-text)]'
+                  : 'font-medium text-[var(--text-secondary)]'
             }
           >
             {statusText}
@@ -76,9 +80,9 @@ export function VehicleStatus({
 
         {/* Connection Duration */}
         <div className="flex items-center gap-1.5">
-          <Timer className="h-3.5 w-3.5 text-cyan-400" />
-          <span className="text-slate-400">UPTIME:</span>
-          <span className="font-semibold text-cyan-200">
+          <Timer className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
+          <span className="text-[var(--text-secondary)]">UPTIME:</span>
+          <span className="font-semibold text-[var(--text-primary)]">
             {connectionSnapshot.connectedSince !== null
               ? formatDuration(connectedDurationSec)
               : '00:00:00'}
@@ -87,24 +91,26 @@ export function VehicleStatus({
 
         {/* HTTP Latency */}
         <div className="flex items-center gap-1.5">
-          <Activity className="h-3.5 w-3.5 text-cyan-400" />
-          <span className="text-slate-400">RTT:</span>
-          <span className="font-semibold text-cyan-200">
+          <Activity className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
+          <span className="text-[var(--text-secondary)]">RTT:</span>
+          <span className="font-semibold text-[var(--text-primary)]">
             {snapshot.lastLatencyMs !== null ? `${snapshot.lastLatencyMs}ms` : '—'}
           </span>
-          <span className="text-slate-500">
+          <span className="text-[var(--text-secondary)]">
             (AVG {snapshot.avgLatencyMs !== null ? `${snapshot.avgLatencyMs}ms` : '—'})
           </span>
         </div>
 
         {/* Scheduler Health */}
         <div className="flex items-center gap-1.5">
-          <Cpu className="h-3.5 w-3.5 text-cyan-400" />
-          <span className="text-slate-400">SCHEDULER:</span>
+          <Cpu className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
+          <span className="text-[var(--text-secondary)]">SCHEDULER:</span>
           <span
             data-testid="scheduler-state-value"
             className={`font-semibold ${
-              snapshot.schedulerState === 'HALTED' ? 'text-rose-300' : 'text-emerald-300'
+              snapshot.schedulerState === 'HALTED'
+                ? 'text-[var(--status-error-text)]'
+                : 'text-[var(--status-success-text)]'
             }`}
           >
             {snapshot.schedulerState}
@@ -115,18 +121,22 @@ export function VehicleStatus({
         <div className="flex items-center gap-1.5">
           <Radio
             className={`h-3.5 w-3.5 ${
-              snapshot.keepAliveStatus === 'ACTIVE' ? 'animate-pulse text-cyan-300' : 'text-slate-500'
+              snapshot.keepAliveStatus === 'ACTIVE'
+                ? 'text-[var(--accent)]'
+                : 'text-[var(--text-secondary)]'
             }`}
           />
-          <span className="text-slate-400">HEARTBEAT:</span>
+          <span className="text-[var(--text-secondary)]">HEARTBEAT:</span>
           <span
             className={`font-semibold ${
-              snapshot.keepAliveStatus === 'ACTIVE' ? 'text-cyan-200' : 'text-slate-300'
+              snapshot.keepAliveStatus === 'ACTIVE'
+                ? 'text-[var(--accent-text)]'
+                : 'text-[var(--text-primary)]'
             }`}
           >
             {snapshot.keepAliveStatus}
           </span>
-          <span className="text-slate-500">
+          <span className="text-[var(--text-secondary)]">
             ({snapshot.effectiveHeartbeatMs}/{ESP32_DEFAULTS.FIRMWARE_TIMEOUT_MS}ms · miss{' '}
             {snapshot.missedHeartbeatCount})
           </span>
@@ -134,25 +144,25 @@ export function VehicleStatus({
 
         {/* Last Successful Communication & Command */}
         <div className="flex items-center gap-1.5">
-          <Clock className="h-3.5 w-3.5 text-cyan-400" />
-          <span className="text-slate-400">LAST OK:</span>
-          <span className="text-slate-200">
+          <Clock className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
+          <span className="text-[var(--text-secondary)]">LAST OK:</span>
+          <span className="text-[var(--text-primary)]">
             {lastSuccessTs ? new Date(lastSuccessTs).toLocaleTimeString() : '—'}
           </span>
-          <span className="text-slate-600">|</span>
-          <span data-testid="current-command-value" className="font-bold text-white">
+          <span className="text-[var(--border-hairline)]">|</span>
+          <span data-testid="current-command-value" className="font-bold text-[var(--text-primary)]">
             {commandLabel}
           </span>
-          <span className="text-cyan-300">{commandEndpoint}</span>
+          <span className="font-medium text-[var(--accent-text)]">{commandEndpoint}</span>
         </div>
       </div>
 
       {(snapshot.delayedAckWarning || snapshot.lastError) && (
         <div
-          className={`mt-1.5 rounded-lg border px-2.5 py-1 font-mono text-[10px] ${
+          className={`mt-1.5 rounded border px-2.5 py-1 font-mono text-[10px] ${
             snapshot.lastError
-              ? 'border-rose-500/35 bg-rose-500/10 text-rose-200'
-              : 'border-amber-500/35 bg-amber-500/10 text-amber-200'
+              ? 'border-[var(--status-error-border)] bg-[var(--status-error-tint)] text-[var(--status-error-text)]'
+              : 'border-[var(--status-warning-border)] bg-[var(--status-warning-tint)] text-[var(--status-warning-text)]'
           }`}
         >
           {snapshot.lastError ?? snapshot.delayedAckWarning}

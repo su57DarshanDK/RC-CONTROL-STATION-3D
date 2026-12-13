@@ -1,4 +1,18 @@
-import { Activity, AlertOctagon, Cpu, Globe, Navigation, Radio, Timer, Wifi, WifiOff } from 'lucide-react';
+import {
+  Activity,
+  AlertOctagon,
+  Cpu,
+  Globe,
+  Monitor,
+  Moon,
+  Navigation,
+  Radio,
+  Sun,
+  Timer,
+  Wifi,
+  WifiOff,
+} from 'lucide-react';
+import type { ThemePreference } from '../hooks/useTheme';
 import {
   COMMAND_ENDPOINTS,
   DIRECTION_LABELS,
@@ -19,6 +33,8 @@ interface HeaderProps {
   lastLatencyMs: number | null;
   ipAddress: string;
   transportMode: TransportMode;
+  themePreference: ThemePreference;
+  onThemePreferenceChange: (pref: ThemePreference) => void;
   onTriggerEmergencyStop: () => void;
 }
 
@@ -35,6 +51,16 @@ const TRANSPORT_LABEL: Record<TransportMode, string> = {
   'direct-no-cors': 'NO-CORS',
 };
 
+const THEME_OPTIONS: Array<{
+  id: ThemePreference;
+  label: string;
+  title: string;
+}> = [
+  { id: 'light', label: 'Light', title: 'Light studio theme' },
+  { id: 'dark', label: 'Dark', title: 'Dark charcoal engineering theme' },
+  { id: 'system', label: 'Auto', title: 'Match operating system theme' },
+];
+
 export function Header({
   connectionSnapshot,
   connectedDurationSec,
@@ -45,6 +71,8 @@ export function Header({
   lastLatencyMs,
   ipAddress,
   transportMode,
+  themePreference,
+  onThemePreferenceChange,
   onTriggerEmergencyStop,
 }: HeaderProps) {
   const { status, manuallyDisconnected, connectionLost } = connectionSnapshot;
@@ -53,35 +81,40 @@ export function Header({
     if (status === 'connected') {
       return {
         label: 'ESP32 ONLINE',
-        dotClass: 'bg-emerald-400 shadow-[0_0_8px_#34d399]',
-        badgeClass: 'border-emerald-400/30 bg-emerald-500/10 text-emerald-300',
+        dotClass: 'bg-[#63A47D]',
+        badgeClass: 'border-[#63A47D]/50 bg-[#32805B]/20 text-[#D8EFE2]',
+        accentClass: 'text-[#8CD1AF]',
       };
     }
     if (status === 'connecting') {
       return {
         label: 'PROBING ESP32',
-        dotClass: 'bg-cyan-400 animate-pulse shadow-[0_0_8px_#22d3ee]',
-        badgeClass: 'border-cyan-400/30 bg-cyan-500/10 text-cyan-200',
+        dotClass: 'bg-[#D4A149]',
+        badgeClass: 'border-[#D4A149]/50 bg-[#B88732]/20 text-[#F2DFBA]',
+        accentClass: 'text-[#E3BE78]',
       };
     }
     if (status === 'reconnecting') {
       return {
         label: connectionLost ? 'CONNECTION LOST · RECONNECTING' : 'RECONNECTING',
-        dotClass: 'bg-amber-400 animate-ping shadow-[0_0_8px_#fbbf24]',
-        badgeClass: 'border-amber-400/40 bg-amber-500/15 text-amber-200',
+        dotClass: 'bg-[#D4A149]',
+        badgeClass: 'border-[#D4A149]/55 bg-[#B88732]/25 text-[#F2DFBA]',
+        accentClass: 'text-[#E3BE78]',
       };
     }
     if (status === 'error') {
       return {
         label: 'CONNECTION LOST',
-        dotClass: 'bg-rose-400 shadow-[0_0_8px_#fb7185]',
-        badgeClass: 'border-rose-400/35 bg-rose-500/15 text-rose-200',
+        dotClass: 'bg-[#DF746B]',
+        badgeClass: 'border-[#DF746B]/55 bg-[#C7463D]/25 text-[#FAD6D3]',
+        accentClass: 'text-[#F09A93]',
       };
     }
     return {
       label: manuallyDisconnected ? 'MANUALLY DISCONNECTED' : 'ESP32 STANDBY',
-      dotClass: 'bg-slate-400',
-      badgeClass: 'border-slate-500/30 bg-slate-800/60 text-slate-300',
+      dotClass: 'bg-[#73777B]',
+      badgeClass: 'border-[var(--header-border)] bg-[var(--header-surface)] text-[var(--header-text-sub)]',
+      accentClass: 'text-[var(--header-muted)]',
     };
   })();
 
@@ -92,68 +125,73 @@ export function Header({
     windowsWifi?.ok && windowsWifi.ssid ? windowsWifi.ssid === ESP32_DEFAULTS.SSID : browserOnline;
 
   return (
-    <header className="glass-panel shrink-0 rounded-2xl px-3.5 py-2 sm:px-4">
+    <header className="shrink-0 rounded-md border border-[var(--header-border)] bg-[var(--header-bg)] px-3.5 py-2 text-[var(--header-text)] shadow-sm transition-colors sm:px-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         {/* Branding */}
         <div className="flex items-center gap-2.5">
-          <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-cyan-400/35 bg-gradient-to-br from-cyan-500/25 to-blue-600/30 shadow-[0_0_20px_rgba(34,211,238,0.22)]">
-            <Cpu className="h-4 w-4 text-cyan-300" />
-            <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_6px_#22d3ee]" />
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-[var(--header-border)] bg-[var(--header-surface)]">
+            <Cpu className="h-4 w-4 text-[var(--accent)]" />
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-sm font-bold tracking-[0.14em] text-white sm:text-base">
+            <h1 className="text-sm font-semibold tracking-[0.09em] text-[var(--header-text)] sm:text-[15px]">
               RC CONTROL STATION 3D
             </h1>
-            <span className="hidden rounded border border-cyan-400/25 bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-cyan-300 sm:inline-block">
+            <span className="hidden rounded border border-[var(--header-border)] bg-[var(--header-surface)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--header-text-sub)] sm:inline-block">
               ESP32-S3 · L298N
             </span>
           </div>
         </div>
 
-        {/* Status Pills & Header E-Stop */}
+        {/* Status Pills, Segmented Theme Toggle & Header E-Stop */}
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           {/* Wi-Fi SSID & Adapter */}
           <div
-            className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] ${
+            className={`flex items-center gap-1.5 rounded border px-2.5 py-1 text-[11px] ${
               wifiOnEsp32
-                ? 'border-blue-400/25 bg-blue-500/10 text-blue-200'
-                : 'border-amber-400/35 bg-amber-500/15 text-amber-200'
+                ? 'border-[var(--header-border)] bg-[var(--header-surface)] text-[var(--header-text)]'
+                : 'border-[#B88732]/60 bg-[#B88732]/20 text-[#F2DFBA]'
             }`}
           >
             {browserOnline ? (
-              <Wifi className="h-3.5 w-3.5 text-cyan-300" />
+              <Wifi className="h-3.5 w-3.5 text-[#63A47D]" />
             ) : (
-              <WifiOff className="h-3.5 w-3.5 text-amber-300" />
+              <WifiOff className="h-3.5 w-3.5 text-[#D4A149]" />
             )}
-            <span className="font-mono font-semibold text-white">
+            <span className="font-mono font-semibold tracking-tight">
               {windowsWifi?.ok && windowsWifi.ssid
                 ? `WIFI: ${windowsWifi.ssid}`
                 : browserOnline
-                  ? `WIFI CONNECTED`
+                  ? 'WIFI CONNECTED'
                   : 'WIFI OFF'}
             </span>
           </div>
 
           {/* ESP32 IP + Active Transport */}
-          <div className="hidden items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900/75 px-2.5 py-1 font-mono text-[11px] text-slate-200 md:flex">
-            <Globe className="h-3.5 w-3.5 text-cyan-400" />
+          <div className="hidden items-center gap-1.5 rounded border border-[var(--header-border)] bg-[var(--header-surface)] px-2.5 py-1 font-mono text-[11px] tabular-nums text-[var(--header-text-sub)] md:flex">
+            <Globe className="h-3.5 w-3.5 text-[var(--header-muted)]" />
             <span>{ipAddress}</span>
-            <span className="text-slate-600">|</span>
-            <span className="text-cyan-300">{TRANSPORT_LABEL[transportMode]}</span>
+            <span className="text-[var(--header-border)]">|</span>
+            <span className="font-semibold text-[var(--accent)]">
+              {TRANSPORT_LABEL[transportMode]}
+            </span>
           </div>
 
           {/* Current Command */}
           <div
             data-testid="header-current-command"
-            className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[11px] font-semibold ${
+            className={`flex items-center gap-1.5 rounded border px-2.5 py-1 font-mono text-[11px] font-semibold tabular-nums ${
               effectiveCmd === 's'
-                ? 'border-slate-700 bg-slate-900/80 text-slate-300'
-                : 'border-cyan-400/45 bg-cyan-500/15 text-cyan-200 shadow-[0_0_12px_rgba(34,211,238,0.2)]'
+                ? 'border-[var(--header-border)] bg-[var(--header-surface)] text-[var(--header-text-sub)]'
+                : 'border-[var(--accent)] bg-[var(--accent)]/20 text-[var(--header-text)]'
             }`}
           >
-            <Navigation className="h-3 w-3 text-cyan-300" />
+            <Navigation
+              className={`h-3 w-3 ${
+                effectiveCmd === 's' ? 'text-[var(--header-muted)]' : 'text-[var(--accent)]'
+              }`}
+            />
             <span>{DIRECTION_LABELS[effectiveCmd]}</span>
-            <span className="hidden text-[10px] text-slate-400 sm:inline">
+            <span className="hidden text-[10px] font-normal text-[var(--header-muted)] sm:inline">
               {COMMAND_ENDPOINTS[effectiveCmd]}
             </span>
           </div>
@@ -161,7 +199,7 @@ export function Header({
           {/* ESP32 Link Status + Session Duration */}
           <div
             data-testid="header-esp32-status"
-            className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium ${statusMeta.badgeClass}`}
+            className={`flex items-center gap-1.5 rounded border px-2.5 py-1 text-[11px] font-medium tabular-nums ${statusMeta.badgeClass}`}
           >
             <span className={`h-2 w-2 rounded-full ${statusMeta.dotClass}`} />
             <span>{statusMeta.label}</span>
@@ -172,11 +210,49 @@ export function Header({
               </span>
             )}
             {status === 'connected' && lastLatencyMs !== null && (
-              <span className="hidden items-center gap-1 border-l border-emerald-400/25 pl-1.5 font-mono text-[10px] text-emerald-200 sm:flex">
+              <span
+                className={`hidden items-center gap-1 border-l border-current/25 pl-1.5 font-mono text-[10px] sm:flex ${statusMeta.accentClass}`}
+              >
                 <Activity className="h-3 w-3" />
-                {lastLatencyMs}ms
+                {lastLatencyMs} ms
               </span>
             )}
+          </div>
+
+          {/* Segmented Theme Switch (Light / Dark / Auto) */}
+          <div
+            role="group"
+            aria-label="Theme selection"
+            data-testid="theme-switcher"
+            className="inline-flex items-center rounded border border-[var(--header-border)] bg-[var(--header-surface)] p-0.5"
+          >
+            {THEME_OPTIONS.map((opt) => {
+              const active = themePreference === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  data-testid={`theme-option-${opt.id}`}
+                  aria-pressed={active}
+                  title={opt.title}
+                  onClick={() => onThemePreferenceChange(opt.id)}
+                  className={`inline-flex items-center gap-1 rounded-[3px] px-1.5 py-0.5 text-[10px] font-medium transition-colors ${
+                    active
+                      ? 'bg-[var(--accent)] text-[#FFFFFF]'
+                      : 'text-[var(--header-muted)] hover:text-[var(--header-text)]'
+                  }`}
+                >
+                  {opt.id === 'light' ? (
+                    <Sun className="h-3 w-3" />
+                  ) : opt.id === 'dark' ? (
+                    <Moon className="h-3 w-3" />
+                  ) : (
+                    <Monitor className="h-3 w-3" />
+                  )}
+                  <span className="hidden sm:inline">{opt.label}</span>
+                </button>
+              );
+            })}
           </div>
 
           {/* Header Emergency Stop */}
@@ -184,10 +260,10 @@ export function Header({
             type="button"
             data-testid="header-estop-button"
             onClick={onTriggerEmergencyStop}
-            className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[11px] font-bold tracking-wider uppercase transition-all active:scale-95 ${
+            className={`flex items-center gap-1.5 rounded border px-3 py-1.5 text-[11px] font-bold tracking-wider uppercase transition-colors active:translate-y-px ${
               emergencyStopped
-                ? 'animate-pulse border-red-400 bg-red-600 text-white shadow-[0_0_20px_rgba(239,68,68,0.65)]'
-                : 'border-red-500/50 bg-red-600/20 text-red-200 hover:border-red-400 hover:bg-red-600/35 hover:text-white'
+                ? 'border-[#8D2C25] bg-[#9E322A] text-[#FFFFFF] ring-2 ring-[#FFFFFF]/35'
+                : 'border-[#A83830] bg-[#C7463D] text-[#FFFFFF] hover:bg-[#B23B33]'
             }`}
           >
             {emergencyStopped ? (
@@ -197,7 +273,7 @@ export function Header({
               </>
             ) : (
               <>
-                <Radio className="h-3.5 w-3.5 text-red-400" />
+                <Radio className="h-3.5 w-3.5" />
                 E-STOP
               </>
             )}

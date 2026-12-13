@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import { Group, Vector3 } from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
+import type { ResolvedTheme } from '../hooks/useTheme';
 import type { CameraPreset, MotorDirection, VehicleAnimationTelemetry } from '../types/controller';
 import { RobotCarModel } from './RobotCarModel';
 import {
@@ -19,16 +20,17 @@ interface VehicleSceneProps {
   cameraPreset: CameraPreset;
   cameraResetNonce: number;
   poseResetNonce: number;
+  theme: ResolvedTheme;
   onTelemetryUpdate: (telemetry: VehicleAnimationTelemetry) => void;
 }
 
 const PRESET_OFFSETS: Record<CameraPreset, [number, number, number]> = {
-  threeQuarter: [2.45, 1.8, 2.7],
-  front: [0, 1.15, -3.1],
-  rear: [0, 1.25, 3.1],
-  left: [-3.15, 1.18, 0],
-  right: [3.15, 1.18, 0],
-  top: [0, 4.0, 0.35],
+  threeQuarter: [2.05, 1.42, 2.25],
+  front: [0, 0.95, -2.55],
+  rear: [0, 1.05, 2.55],
+  left: [-2.65, 1.0, 0],
+  right: [2.65, 1.0, 0],
+  top: [0, 3.35, 0.32],
 };
 
 export function VehicleScene({
@@ -38,6 +40,7 @@ export function VehicleScene({
   cameraPreset,
   cameraResetNonce,
   poseResetNonce,
+  theme,
   onTelemetryUpdate,
 }: VehicleSceneProps) {
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
@@ -88,7 +91,7 @@ export function VehicleScene({
     const [ox, oy, oz] = PRESET_OFFSETS[cameraPreset];
     if (controlsRef.current) {
       controlsRef.current.object.position.set(ox, oy, oz);
-      controlsRef.current.target.set(0, 0.25, 0);
+      controlsRef.current.target.set(0, 0.28, 0);
       controlsRef.current.update();
     }
     onTelemetryUpdate(
@@ -133,7 +136,7 @@ export function VehicleScene({
         );
         const lerpAlpha = 1 - Math.exp(-9 * Math.min(delta, 0.05));
         controlsRef.current.object.position.lerp(desiredPos, lerpAlpha);
-        controlsRef.current.target.lerp(new Vector3(k.x, 0.25, k.z), lerpAlpha);
+        controlsRef.current.target.lerp(new Vector3(k.x, 0.28, k.z), lerpAlpha);
         if (controlsRef.current.object.position.distanceTo(desiredPos) < 0.02) {
           controlsRef.current.object.position.copy(desiredPos);
           cameraTransitionRef.current.active = false;
@@ -177,45 +180,81 @@ export function VehicleScene({
           ? 'forward'
           : 'stop';
 
+  const isDark = theme === 'dark';
+  const bgColor = isDark ? '#171A1E' : '#E7E6E0';
+  const floorColor = isDark ? '#1D2227' : '#F2F1ED';
+  const gridCellColor = isDark ? '#2B323A' : '#D5D5CF';
+  const gridSectionColor = isDark ? '#45505C' : '#B2B1A8';
+
   return (
     <>
-      <color attach="background" args={['#030816']} />
-      <fog attach="fog" args={['#030816', 7, 19]} />
+      <color attach="background" args={[bgColor]} />
+      <fog attach="fog" args={[bgColor, 8.5, 22]} />
 
-      {/* Studio Three-Point & Rim Lighting */}
-      <ambientLight intensity={0.48} color="#cbd5e1" />
-      <hemisphereLight args={['#38bdf8', '#020617', 0.5]} />
-      <directionalLight
-        castShadow
-        position={[4.5, 6.5, 4.0]}
-        intensity={2.0}
-        color="#f8fafc"
-        shadow-mapSize={[1024, 1024]}
-        shadow-camera-near={0.5}
-        shadow-camera-far={22}
-        shadow-camera-left={-4}
-        shadow-camera-right={4}
-        shadow-camera-top={4}
-        shadow-camera-bottom={-4}
-      />
-      <directionalLight position={[-4.5, 3.0, -4.0]} intensity={1.0} color="#22d3ee" />
-      <pointLight position={[0, 2.4, 3.5]} intensity={1.15} color="#3b82f6" />
+      {/* Dual-Theme Studio Lighting */}
+      {isDark ? (
+        <>
+          {/* Dark Charcoal Studio: Soft neutral key + cool fill + rim lighting */}
+          <ambientLight intensity={0.44} color="#E6E9EE" />
+          <hemisphereLight args={['#CBD5E1', '#14171A', 0.48]} />
+          <directionalLight
+            castShadow
+            position={[4.2, 6.8, 3.8]}
+            intensity={2.15}
+            color="#F5F7FA"
+            shadow-mapSize={[1024, 1024]}
+            shadow-camera-near={0.5}
+            shadow-camera-far={22}
+            shadow-camera-left={-4}
+            shadow-camera-right={4}
+            shadow-camera-top={4}
+            shadow-camera-bottom={-4}
+          />
+          <directionalLight position={[-4.5, 3.2, -3.5]} intensity={1.15} color="#CBD5E1" />
+          <directionalLight position={[0.4, 3.6, -4.8]} intensity={1.35} color="#EEF2F6" />
+        </>
+      ) : (
+        <>
+          {/* Neutral Bright Daylight Studio */}
+          <ambientLight intensity={0.84} color="#FFFFFF" />
+          <hemisphereLight args={['#FFFFFF', '#D5D5CF', 0.72]} />
+          <directionalLight
+            castShadow
+            position={[4.5, 7.0, 4.2]}
+            intensity={2.05}
+            color="#FFFAF2"
+            shadow-mapSize={[1024, 1024]}
+            shadow-camera-near={0.5}
+            shadow-camera-far={22}
+            shadow-camera-left={-4}
+            shadow-camera-right={4}
+            shadow-camera-top={4}
+            shadow-camera-bottom={-4}
+          />
+          <directionalLight position={[-4.5, 3.5, -3.8]} intensity={0.95} color="#EFF3F7" />
+          <directionalLight position={[0, 3.2, -4.5]} intensity={0.62} color="#FFFFFF" />
+        </>
+      )}
 
-      {/* Reflective Studio Floor & Tiled Robotics Grid */}
+      {/* Architectural Studio Floor & Engineering Reference Grid */}
       <group ref={gridWrapperRef}>
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.005, 0]} receiveShadow>
           <planeGeometry args={[42, 42]} />
-          <meshStandardMaterial color="#040b1c" roughness={0.42} metalness={0.58} />
+          <meshStandardMaterial
+            color={floorColor}
+            roughness={isDark ? 0.84 : 0.9}
+            metalness={isDark ? 0.12 : 0.04}
+          />
         </mesh>
         <Grid
           position={[0, 0.001, 0]}
           args={[36, 36]}
           cellSize={0.5}
-          cellThickness={0.6}
-          cellColor="#0f294a"
+          cellThickness={0.55}
+          cellColor={gridCellColor}
           sectionSize={2}
-          sectionThickness={1.15}
-          sectionColor="#0891b2"
+          sectionThickness={1.05}
+          sectionColor={gridSectionColor}
           fadeDistance={16}
           fadeStrength={1.5}
         />
@@ -225,11 +264,11 @@ export function VehicleScene({
       <group ref={vehicleRootRef}>
         <ContactShadows
           position={[0, 0.004, 0]}
-          opacity={0.62}
-          scale={4}
-          blur={1.8}
+          opacity={isDark ? 0.64 : 0.42}
+          scale={4.2}
+          blur={2.0}
           far={1.5}
-          color="#000000"
+          color={isDark ? '#06080A' : '#1C2025'}
         />
 
         <RobotCarModel
@@ -246,27 +285,27 @@ export function VehicleScene({
         />
 
         {activeForward && (
-          <mesh position={[0, 0.01, -1.25]} rotation={[-Math.PI / 2, 0, 0]}>
-            <ringGeometry args={[0.07, 0.14, 3]} />
-            <meshBasicMaterial color="#22d3ee" transparent opacity={0.85} />
+          <mesh position={[0, 0.01, -1.16]} rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[0.065, 0.13, 3]} />
+            <meshBasicMaterial color="#D97736" transparent opacity={0.9} />
           </mesh>
         )}
         {activeBackward && (
-          <mesh position={[0, 0.01, 1.25]} rotation={[-Math.PI / 2, 0, Math.PI]}>
-            <ringGeometry args={[0.07, 0.14, 3]} />
-            <meshBasicMaterial color="#f59e0b" transparent opacity={0.85} />
+          <mesh position={[0, 0.01, 1.16]} rotation={[-Math.PI / 2, 0, Math.PI]}>
+            <ringGeometry args={[0.065, 0.13, 3]} />
+            <meshBasicMaterial color="#B88732" transparent opacity={0.9} />
           </mesh>
         )}
         {activeTurnLeft && (
-          <mesh position={[-0.7, 0.01, -0.75]} rotation={[-Math.PI / 2, 0, Math.PI * 0.35]}>
-            <ringGeometry args={[0.18, 0.25, 24, 1, 0, Math.PI * 0.65]} />
-            <meshBasicMaterial color="#22d3ee" transparent opacity={0.85} />
+          <mesh position={[-0.64, 0.01, -0.7]} rotation={[-Math.PI / 2, 0, Math.PI * 0.35]}>
+            <ringGeometry args={[0.17, 0.24, 24, 1, 0, Math.PI * 0.65]} />
+            <meshBasicMaterial color="#D97736" transparent opacity={0.9} />
           </mesh>
         )}
         {activeTurnRight && (
-          <mesh position={[0.7, 0.01, -0.75]} rotation={[-Math.PI / 2, 0, Math.PI * 0.05]}>
-            <ringGeometry args={[0.18, 0.25, 24, 1, 0, Math.PI * 0.65]} />
-            <meshBasicMaterial color="#22d3ee" transparent opacity={0.85} />
+          <mesh position={[0.64, 0.01, -0.7]} rotation={[-Math.PI / 2, 0, Math.PI * 0.05]}>
+            <ringGeometry args={[0.17, 0.24, 24, 1, 0, Math.PI * 0.65]} />
+            <meshBasicMaterial color="#D97736" transparent opacity={0.9} />
           </mesh>
         )}
       </group>
@@ -276,8 +315,8 @@ export function VehicleScene({
         makeDefault
         enableDamping
         dampingFactor={0.08}
-        minDistance={1.6}
-        maxDistance={9.5}
+        minDistance={1.45}
+        maxDistance={9.0}
         minPolarAngle={0.18}
         maxPolarAngle={Math.PI / 2 - 0.06}
         onStart={() => {
