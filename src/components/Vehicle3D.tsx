@@ -1,7 +1,15 @@
 import { Canvas } from '@react-three/fiber';
 import { AlertOctagon, Box, Compass, Info, WifiOff } from 'lucide-react';
-import { Component, useMemo, type ReactNode } from 'react';
+import { Component, useCallback, useMemo, useState, type ReactNode } from 'react';
+import { ACESFilmicToneMapping } from 'three';
 import type { ResolvedTheme } from '../hooks/useTheme';
+import {
+  detectWebGLCapabilities,
+  getStoredRenderQuality,
+  persistRenderQuality,
+  resolveQualityProfile,
+  type RenderQualityMode,
+} from '../three/renderQuality';
 import { VehicleScene } from '../three/VehicleScene';
 import {
   DIRECTION_LABELS,
@@ -50,21 +58,6 @@ class WebGLErrorBoundary extends Component<
       return this.props.fallback;
     }
     return this.props.children;
-  }
-}
-
-function detectWebGLSupport(): boolean {
-  if (typeof document === 'undefined') return false;
-  try {
-    const canvas = document.createElement('canvas');
-    return Boolean(
-      window.WebGLRenderingContext &&
-        (canvas.getContext('webgl2') ||
-          canvas.getContext('webgl') ||
-          canvas.getContext('experimental-webgl')),
-    );
-  } catch {
-    return false;
   }
 }
 
@@ -132,7 +125,20 @@ export function Vehicle3D({
   onResetPose,
 }: Vehicle3DProps) {
   const connected = connectionStatus === 'connected';
-  const webglAvailable = useMemo(() => detectWebGLSupport(), []);
+  const capabilities = useMemo(() => detectWebGLCapabilities(), []);
+  const [qualityMode, setQualityMode] = useState<RenderQualityMode>(() =>
+    getStoredRenderQuality(capabilities.recommendedMode),
+  );
+  const qualityProfile = useMemo(
+    () => resolveQualityProfile(qualityMode, capabilities),
+    [qualityMode, capabilities],
+  );
+
+  const handleQualityChange = useCallback((mode: RenderQualityMode) => {
+    setQualityMode(mode);
+    persistRenderQuality(mode);
+  }, []);
+
   const effectiveDirection: MotorDirection =
     connected && !emergencyStopped ? commandedDirection : 's';
 
@@ -192,11 +198,17 @@ export function Vehicle3D({
             />
           }
         >
-          {webglAvailable ? (
+          {capabilities.supported ? (
             <Canvas
               shadows
-              dpr={[1, 2]}
-              camera={{ position: [2.15, 1.55, 2.35], fov: 42, near: 0.1, far: 60 }}
+              dpr={qualityProfile.dprRange}
+              gl={{
+                antialias: qualityProfile.antialias,
+                powerPreference: 'high-performance',
+                toneMapping: ACESFilmicToneMapping,
+                toneMappingExposure: 1.04,
+              }}
+              camera={{ position: [1.88, 1.32, 2.08], fov: 42, near: 0.1, far: 60 }}
             >
               <VehicleScene
                 commandedDirection={effectiveDirection}
@@ -206,6 +218,7 @@ export function Vehicle3D({
                 cameraResetNonce={cameraResetNonce}
                 poseResetNonce={poseResetNonce}
                 theme={theme}
+                quality={qualityProfile}
                 onTelemetryUpdate={onTelemetryUpdate}
               />
             </Canvas>
@@ -302,10 +315,12 @@ export function Vehicle3D({
         )}
       </div>
 
-      {/* Camera Preset & Reset Controls */}
+      {/* Camera Preset, Rendering Quality & Reset Controls */}
       <Vehicle3DControls
         activePreset={cameraPreset}
         headingDeg={telemetry.headingDeg}
+        qualityMode={qualityMode}
+        onQualityModeChange={handleQualityChange}
         onSelectPreset={onSelectPreset}
         onResetCamera={onResetCamera}
         onResetPose={onResetPose}
