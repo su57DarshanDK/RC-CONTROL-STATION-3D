@@ -86,7 +86,7 @@ export function App() {
 
   return (
     <div className="robotics-grid-bg min-h-screen text-[var(--text-primary)] xl:h-screen xl:overflow-hidden">
-      <div className="mx-auto flex h-full max-w-[1640px] flex-col gap-2 px-2.5 py-2 sm:px-3.5 sm:py-2.5">
+      <div className="mx-auto flex h-full max-w-[1920px] flex-col gap-2 px-2.5 py-2 sm:px-3.5 sm:py-2.5">
         {/* HEADER */}
         <Header
           connectionSnapshot={connectionSnapshot}
@@ -104,9 +104,9 @@ export function App() {
         />
 
         {/* MAIN 3-COLUMN SINGLE-SCREEN WORKSPACE */}
-        <main className="grid min-h-0 flex-1 grid-cols-1 gap-2.5 lg:grid-cols-12">
+        <main className="grid min-h-0 flex-1 grid-cols-1 gap-2.5 lg:grid-cols-[295px_minmax(0,1fr)] xl:grid-cols-[312px_minmax(0,1fr)_318px]">
           {/* LEFT COLUMN: Diagnostics, Hardware Spec, Command History */}
-          <div className="flex min-h-0 flex-col gap-2 lg:col-span-4 xl:col-span-3">
+          <div className="flex min-h-0 flex-col gap-2">
             <ConnectionPanel
               ipAddress={ipAddress}
               onIpAddressChange={setIpAddress}
@@ -140,7 +140,7 @@ export function App() {
                 </span>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-1 text-[var(--text-secondary)]">
-                <span>GPIO 4-7 IN · 8-9 EN</span>
+                <span>GPIO 4–7 IN · 8–9 EN · 7.4V</span>
                 <span>1-Side Stop Diff</span>
               </div>
             </section>
@@ -149,7 +149,7 @@ export function App() {
           </div>
 
           {/* CENTER COLUMN: Large Interactive 3D Rover Viewport */}
-          <div className="flex min-h-0 flex-col lg:col-span-8 xl:col-span-6">
+          <div className="flex min-h-0 flex-col">
             <Vehicle3D
               commandedDirection={motorSnapshot.currentCommand}
               connectionStatus={connectionStatus}
@@ -170,7 +170,7 @@ export function App() {
           </div>
 
           {/* RIGHT COLUMN: Virtual Joystick, Directional Pad, Speed Preview, Emergency Stop */}
-          <div className="flex min-h-0 flex-col gap-2 lg:col-span-12 xl:col-span-3">
+          <div className="flex min-h-0 flex-col gap-2 lg:col-span-2 xl:col-span-1">
             <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-1">
               <VirtualJoystick
                 disabled={controlsDisabled}

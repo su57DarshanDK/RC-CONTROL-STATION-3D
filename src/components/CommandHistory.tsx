@@ -70,7 +70,7 @@ export function CommandHistory({ logs, onClearLogs }: CommandHistoryProps) {
 
       <div
         data-testid="command-history-list"
-        className="glass-subpanel min-h-[150px] flex-1 space-y-1 overflow-y-auto rounded p-1.5 font-mono text-[10px] tabular-nums xl:min-h-0"
+        className="glass-subpanel industrial-scroll min-h-[150px] flex-1 space-y-1 overflow-y-auto rounded p-1.5 font-mono text-[10px] tabular-nums xl:min-h-0"
       >
         {logs.length === 0 ? (
           <div className="flex h-full min-h-[110px] items-center justify-center text-center text-[var(--text-secondary)]">
@@ -85,12 +85,22 @@ export function CommandHistory({ logs, onClearLogs }: CommandHistoryProps) {
                 ? 'OPAQUE'
                 : log.status;
             const latencyText = log.latencyMs !== null ? `${log.latencyMs} ms` : '—';
+            const leftStripeClass =
+              log.status === 'FAILED'
+                ? 'border-l-[var(--status-error)]'
+                : log.delayedAck
+                  ? 'border-l-[var(--status-warning)]'
+                  : log.status === 'HTTP ACKNOWLEDGED'
+                    ? 'border-l-[var(--status-success)]'
+                    : log.status === 'DISPATCHING'
+                      ? 'border-l-[var(--accent)]'
+                      : 'border-l-[var(--border-strong)]';
 
             return (
               <div
                 key={log.commandId}
                 data-testid={`history-entry-${log.commandId}`}
-                className={`rounded border px-2 py-1.5 transition-colors ${
+                className={`rounded border border-l-[3px] px-2 py-1.5 transition-colors ${leftStripeClass} ${
                   log.delayedAck
                     ? 'border-[var(--status-warning-border)] bg-[var(--row-delayed-bg)]'
                     : 'border-[var(--border-hairline)] bg-[var(--surface-panel)]'

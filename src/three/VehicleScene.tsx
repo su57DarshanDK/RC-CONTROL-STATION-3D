@@ -1,10 +1,11 @@
 import { ContactShadows, Environment, Grid, Lightformer, OrbitControls } from '@react-three/drei';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import { Group, Vector3 } from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import type { ResolvedTheme } from '../hooks/useTheme';
 import type { CameraPreset, MotorDirection, VehicleAnimationTelemetry } from '../types/controller';
+import type { InspectableComponentId } from './componentSpecs';
 import type { QualityProfile } from './renderQuality';
 import { RobotCarModel } from './RobotCarModel';
 import {
@@ -13,6 +14,11 @@ import {
   stepVehicleKinematics,
   type VehicleKinematicsState,
 } from './VehicleAnimation';
+
+export interface RenderStats {
+  fps: number;
+  frameTimeMs: number;
+}
 
 interface VehicleSceneProps {
   commandedDirection: MotorDirection;
@@ -23,16 +29,20 @@ interface VehicleSceneProps {
   poseResetNonce: number;
   theme: ResolvedTheme;
   quality: QualityProfile;
+  selectedComponent: InspectableComponentId | null;
+  onSelectComponent: (id: InspectableComponentId) => void;
+  onClearSelection: () => void;
   onTelemetryUpdate: (telemetry: VehicleAnimationTelemetry) => void;
+  onRenderStatsUpdate: (stats: RenderStats) => void;
 }
 
 const PRESET_OFFSETS: Record<CameraPreset, [number, number, number]> = {
-  threeQuarter: [1.88, 1.32, 2.08],
-  front: [0, 0.88, -2.35],
-  rear: [0, 0.96, 2.35],
-  left: [-2.45, 0.94, 0],
-  right: [2.45, 0.94, 0],
-  top: [0, 3.05, 0.3],
+  threeQuarter: [1.82, 1.26, 1.98],
+  front: [0, 0.85, -2.25],
+  rear: [0, 0.92, 2.25],
+  left: [-2.35, 0.92, 0],
+  right: [2.35, 0.92, 0],
+  top: [0, 2.95, 0.28],
 };
 
 export function VehicleScene({
@@ -44,7 +54,11 @@ export function VehicleScene({
   poseResetNonce,
   theme,
   quality,
+  selectedComponent,
+  onSelectComponent,
+  onClearSelection,
   onTelemetryUpdate,
+  onRenderStatsUpdate,
 }: VehicleSceneProps) {
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
 
@@ -59,6 +73,7 @@ export function VehicleScene({
   const kinematicsRef = useRef<VehicleKinematicsState>({ ...INITIAL_KINEMATICS_STATE });
   const prevCarPosRef = useRef(new Vector3(0, 0, 0));
   const lastTelemetryEmitRef = useRef(0);
+  const fpsWindowRef = useRef({ frames: 0, startPerfMs: 0 });
   const cameraTransitionRef = useRef<{
     active: boolean;
     targetOffset: Vector3;
@@ -66,6 +81,11 @@ export function VehicleScene({
     active: false,
     targetOffset: new Vector3(...PRESET_OFFSETS.threeQuarter),
   });
+
+  // Reset FPS window when switching quality mode so sample reflects current mode accurately
+  useEffect(() => {
+    fpsWindowRef.current = { frames: 0, startPerfMs: 0 };
+  }, [quality.mode]);
 
   // Smoothly animate camera when preset or reset button is clicked
   useEffect(() => {
@@ -101,6 +121,13 @@ export function VehicleScene({
       extractTelemetry(kinematicsRef.current, commandedDirection, connected, emergencyStopped),
     );
   }, [poseResetNonce, cameraPreset, commandedDirection, connected, emergencyStopped, onTelemetryUpdate]);
+
+  // Restore cursor on unmount if a mesh was hovered
+  useEffect(() => {
+    return () => {
+      document.body.style.cursor = 'auto';
+    };
+  }, []);
 
   useFrame((state, delta) => {
     const k = kinematicsRef.current;
@@ -154,10 +181,27 @@ export function VehicleScene({
       gridWrapperRef.current.position.set(Math.round(k.x), 0, Math.round(k.z));
     }
 
-    const now = state.clock.elapsedTime;
-    if (now - lastTelemetryEmitRef.current >= 0.1) {
-      lastTelemetryEmitRef.current = now;
+    const nowClock = state.clock.elapsedTime;
+    if (nowClock - lastTelemetryEmitRef.current >= 0.1) {
+      lastTelemetryEmitRef.current = nowClock;
       onTelemetryUpdate(extractTelemetry(k, commandedDirection, connected, emergencyStopped));
+    }
+
+    // Measure actual requestAnimationFrame / useFrame cadence over 1-second windows (never fake FPS)
+    const nowPerf = performance.now();
+    const win = fpsWindowRef.current;
+    win.frames += 1;
+    if (win.startPerfMs === 0) {
+      win.startPerfMs = nowPerf;
+    } else {
+      const elapsedMs = nowPerf - win.startPerfMs;
+      if (elapsedMs >= 1000) {
+        const measuredFps = Math.round((win.frames * 1000) / elapsedMs);
+        const avgFrameMs = Number((elapsedMs / win.frames).toFixed(1));
+        onRenderStatsUpdate({ fps: measuredFps, frameTimeMs: avgFrameMs });
+        win.frames = 0;
+        win.startPerfMs = nowPerf;
+      }
     }
   });
 
@@ -189,6 +233,11 @@ export function VehicleScene({
   const gridCellColor = isDark ? '#2B323A' : '#D5D5CF';
   const gridSectionColor = isDark ? '#45505C' : '#B2B1A8';
 
+  const handleFloorClick = (e: ThreeEvent<MouseEvent>) => {
+    if (e.delta > 5) return;
+    onClearSelection();
+  };
+
   return (
     <>
       <color attach="background" args={[bgColor]} />
@@ -198,7 +247,7 @@ export function VehicleScene({
       <Environment resolution={quality.envResolution} frames={1}>
         <Lightformer
           form="rect"
-          intensity={isDark ? 1.55 : 2.1}
+          intensity={isDark ? 1.55 : 2.05}
           color="#FFFFFF"
           position={[0, 5, 0]}
           rotation={[Math.PI / 2, 0, 0]}
@@ -278,7 +327,12 @@ export function VehicleScene({
 
       {/* Architectural Studio Floor & Engineering Reference Grid */}
       <group ref={gridWrapperRef}>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.004, 0]} receiveShadow>
+        <mesh
+          rotation={[-Math.PI / 2, 0, 0]}
+          position={[0, -0.004, 0]}
+          receiveShadow
+          onClick={handleFloorClick}
+        >
           <planeGeometry args={[42, 42]} />
           <meshStandardMaterial
             color={floorColor}
@@ -327,6 +381,8 @@ export function VehicleScene({
           connected={connected}
           emergencyStopped={emergencyStopped}
           quality={quality}
+          selectedComponent={selectedComponent}
+          onSelectComponent={onSelectComponent}
         />
 
         {activeForward && (
@@ -360,8 +416,8 @@ export function VehicleScene({
         makeDefault
         enableDamping
         dampingFactor={0.08}
-        minDistance={1.3}
-        maxDistance={8.5}
+        minDistance={1.25}
+        maxDistance={8.0}
         minPolarAngle={0.18}
         maxPolarAngle={Math.PI / 2 - 0.06}
         onStart={() => {

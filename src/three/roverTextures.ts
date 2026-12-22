@@ -26,13 +26,13 @@ export function createRubberGrainTexture(): DataTexture {
   const rand = createSeededRandom(4217);
 
   for (let i = 0; i < data.length; i += 1) {
-    data[i] = Math.floor(110 + rand() * 85);
+    data[i] = Math.floor(95 + rand() * 110);
   }
 
   const tex = new DataTexture(data, width, height, RedFormat);
   tex.wrapS = RepeatWrapping;
   tex.wrapT = RepeatWrapping;
-  tex.repeat.set(4, 2);
+  tex.repeat.set(5, 2);
   tex.magFilter = LinearFilter;
   tex.minFilter = LinearMipmapLinearFilter;
   tex.generateMipmaps = true;
@@ -50,9 +50,9 @@ export function createBrushedMetalTexture(): DataTexture {
   const rand = createSeededRandom(9013);
 
   for (let y = 0; y < height; y += 1) {
-    const streakBase = 125 + rand() * 55;
+    const streakBase = 115 + rand() * 68;
     for (let x = 0; x < width; x += 1) {
-      const fine = (rand() - 0.5) * 26;
+      const fine = (rand() - 0.5) * 32;
       data[y * width + x] = Math.max(0, Math.min(255, Math.round(streakBase + fine)));
     }
   }
@@ -61,6 +61,33 @@ export function createBrushedMetalTexture(): DataTexture {
   tex.wrapS = RepeatWrapping;
   tex.wrapT = RepeatWrapping;
   tex.repeat.set(2, 2);
+  tex.magFilter = LinearFilter;
+  tex.minFilter = LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Subtle matte composite weave bump map for laser-cut composite/anodized chassis plates.
+ */
+export function createChassisCompositeTexture(): DataTexture {
+  const size = 64;
+  const data = new Uint8Array(size * size);
+  const rand = createSeededRandom(7331);
+
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const tile = ((Math.floor(x / 4) + Math.floor(y / 4)) & 1) === 0 ? 152 : 112;
+      const micro = (rand() - 0.5) * 18;
+      data[y * size + x] = Math.max(0, Math.min(255, Math.round(tile + micro)));
+    }
+  }
+
+  const tex = new DataTexture(data, size, size, RedFormat);
+  tex.wrapS = RepeatWrapping;
+  tex.wrapT = RepeatWrapping;
+  tex.repeat.set(8, 12);
   tex.magFilter = LinearFilter;
   tex.minFilter = LinearMipmapLinearFilter;
   tex.generateMipmaps = true;
@@ -79,21 +106,18 @@ export function createL298NPcbTexture(): CanvasTexture | null {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  // Crimson solder mask base
   ctx.fillStyle = '#A4261E';
   ctx.fillRect(0, 0, 512, 512);
 
-  // Darker copper trace pours beneath solder mask
+  // Subtle copper ground pours beneath solder mask
   ctx.fillStyle = '#8F1E17';
   ctx.fillRect(42, 42, 428, 175);
   ctx.fillRect(42, 275, 428, 195);
 
-  // Perimeter silkscreen outline
   ctx.strokeStyle = 'rgba(245, 243, 236, 0.72)';
   ctx.lineWidth = 4;
   ctx.strokeRect(18, 18, 476, 476);
 
-  // Corner mounting tinned pad rings
   const corners: Array<[number, number]> = [
     [32, 32],
     [480, 32],
@@ -107,7 +131,6 @@ export function createL298NPcbTexture(): CanvasTexture | null {
     ctx.fill();
   }
 
-  // Silkscreen terminal & header text
   ctx.fillStyle = '#F5F3EC';
   ctx.font = 'bold 20px monospace';
   ctx.fillText('L298N HW-095', 178, 52);
@@ -126,10 +149,9 @@ export function createL298NPcbTexture(): CanvasTexture | null {
   ctx.restore();
 
   ctx.font = 'bold 15px monospace';
-  ctx.fillText('+12V  GND  +5V', 184, 488);
+  ctx.fillText('+7.4V  GND  +5V', 178, 488);
   ctx.fillText('ENA IN1 IN2 IN3 IN4 ENB', 136, 94);
 
-  // Diode cathode bar markings & trace pads
   ctx.strokeStyle = 'rgba(245, 243, 236, 0.55)';
   ctx.lineWidth = 2;
   for (let i = 0; i < 4; i += 1) {
@@ -155,20 +177,16 @@ export function createEsp32S3PcbTexture(): CanvasTexture | null {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  // Matte dark charcoal solder mask
   ctx.fillStyle = '#1B2027';
   ctx.fillRect(0, 0, 256, 384);
 
-  // Slightly raised copper ground plane under shield & core
   ctx.fillStyle = '#222830';
   ctx.fillRect(28, 62, 200, 290);
 
-  // Silkscreen keep-out box for PCB antenna at front (-Z -> top of canvas)
   ctx.strokeStyle = 'rgba(240, 240, 236, 0.6)';
   ctx.lineWidth = 2;
   ctx.strokeRect(42, 12, 172, 46);
 
-  // Printed meander Wi-Fi PCB antenna copper trace pattern
   ctx.strokeStyle = '#C8952F';
   ctx.lineWidth = 5;
   ctx.beginPath();
@@ -184,7 +202,6 @@ export function createEsp32S3PcbTexture(): CanvasTexture | null {
   ctx.lineTo(176, 24);
   ctx.stroke();
 
-  // Gold plated side GPIO thru-hole pad rings
   for (let i = 0; i < 11; i += 1) {
     const py = 74 + i * 26;
     for (const px of [24, 232]) {
@@ -199,7 +216,6 @@ export function createEsp32S3PcbTexture(): CanvasTexture | null {
     }
   }
 
-  // Board labels
   ctx.fillStyle = '#E8EAE6';
   ctx.font = 'bold 14px monospace';
   ctx.fillText('ESP32-S3', 90, 236);

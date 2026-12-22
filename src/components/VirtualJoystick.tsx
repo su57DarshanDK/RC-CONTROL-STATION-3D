@@ -79,6 +79,7 @@ export function VirtualJoystick({
           }`}
         >
           <div className="pointer-events-none absolute inset-2.5 rounded-full border border-[var(--border-hairline)]" />
+          <div className="pointer-events-none absolute inset-0 rounded-full border border-dashed border-[var(--border-strong)]/25" />
           <div
             className="pointer-events-none absolute h-[86%] w-px rotate-45 bg-[var(--joy-crosshair)]"
             aria-hidden="true"

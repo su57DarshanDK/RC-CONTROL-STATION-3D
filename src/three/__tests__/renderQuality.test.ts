@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { INSPECTABLE_COMPONENTS, type InspectableComponentId } from '../componentSpecs';
 import {
   QUALITY_PROFILES,
   QUALITY_STORAGE_KEY,
@@ -9,12 +10,13 @@ import {
 } from '../renderQuality';
 import {
   createBrushedMetalTexture,
+  createChassisCompositeTexture,
   createEsp32S3PcbTexture,
   createL298NPcbTexture,
   createRubberGrainTexture,
 } from '../roverTextures';
 
-describe('Rendering quality profiles, GPU clamping & procedural PBR maps', () => {
+describe('Rendering quality profiles, GPU clamping, component specs & procedural PBR maps', () => {
   it('defines distinct PERF, HIGH, and ULTRA detail tiers', () => {
     expect(QUALITY_PROFILES.performance.shadowMapSize).toBeLessThan(
       QUALITY_PROFILES.high.shadowMapSize,
@@ -67,13 +69,35 @@ describe('Rendering quality profiles, GPU clamping & procedural PBR maps', () =>
 
     const rubber = createRubberGrainTexture();
     const metal = createBrushedMetalTexture();
+    const chassis = createChassisCompositeTexture();
     expect(rubber.image.width).toBe(128);
     expect(metal.image.width).toBe(128);
+    expect(chassis.image.width).toBe(64);
     rubber.dispose();
     metal.dispose();
+    chassis.dispose();
 
     // PCB CanvasTextures degrade gracefully to null when document is unavailable (Node test runtime)
     expect(createL298NPcbTexture()).toBeNull();
     expect(createEsp32S3PcbTexture()).toBeNull();
+  });
+
+  it('exposes accurate inspection specifications for all 6 supported rover subsystems', () => {
+    const requiredIds: InspectableComponentId[] = [
+      'esp32',
+      'l298n',
+      'leftMotors',
+      'rightMotors',
+      'battery',
+      'chassis',
+    ];
+    for (const id of requiredIds) {
+      const entry = INSPECTABLE_COMPONENTS[id];
+      expect(entry.id).toBe(id);
+      expect(entry.specs.length).toBeGreaterThanOrEqual(4);
+      expect(entry.note.length).toBeGreaterThan(10);
+    }
+    expect(INSPECTABLE_COMPONENTS.battery.specs[0].value).toContain('7.4V');
+    expect(INSPECTABLE_COMPONENTS.esp32.specs[0].value).toContain('192.168.4.1');
   });
 });

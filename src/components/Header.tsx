@@ -125,19 +125,24 @@ export function Header({
     windowsWifi?.ok && windowsWifi.ssid ? windowsWifi.ssid === ESP32_DEFAULTS.SSID : browserOnline;
 
   return (
-    <header className="shrink-0 rounded-md border border-[var(--header-border)] bg-[var(--header-bg)] px-3.5 py-2 text-[var(--header-text)] shadow-sm transition-colors sm:px-4">
+    <header className="industrial-header-surface shrink-0 rounded-md border border-[var(--header-border)] bg-[var(--header-bg)] px-3.5 py-2 text-[var(--header-text)] transition-colors sm:px-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         {/* Branding */}
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-[var(--header-border)] bg-[var(--header-surface)]">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-[var(--header-border)] bg-[var(--header-surface)] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
             <Cpu className="h-4 w-4 text-[var(--accent)]" />
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-sm font-semibold tracking-[0.09em] text-[var(--header-text)] sm:text-[15px]">
-              RC CONTROL STATION 3D
-            </h1>
-            <span className="hidden rounded border border-[var(--header-border)] bg-[var(--header-surface)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--header-text-sub)] sm:inline-block">
-              ESP32-S3 · L298N
+          <div className="flex flex-col">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-sm font-semibold tracking-[0.09em] text-[var(--header-text)] sm:text-[15px]">
+                RC CONTROL STATION 3D
+              </h1>
+              <span className="hidden rounded border border-[var(--header-border)] bg-[var(--header-surface)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--header-text-sub)] sm:inline-block">
+                ESP32-S3 · L298N · 7.4V
+              </span>
+            </div>
+            <span className="hidden font-mono text-[9px] tracking-[0.12em] text-[var(--header-muted)] uppercase sm:block">
+              4WD Differential Robotics Workbench
             </span>
           </div>
         </div>

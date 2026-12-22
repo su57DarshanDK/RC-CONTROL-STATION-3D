@@ -1,8 +1,12 @@
 import { Canvas } from '@react-three/fiber';
-import { AlertOctagon, Box, Compass, Info, WifiOff } from 'lucide-react';
+import { AlertOctagon, Box, Compass, Cpu, Info, MousePointerClick, WifiOff, X } from 'lucide-react';
 import { Component, useCallback, useMemo, useState, type ReactNode } from 'react';
 import { ACESFilmicToneMapping } from 'three';
 import type { ResolvedTheme } from '../hooks/useTheme';
+import {
+  INSPECTABLE_COMPONENTS,
+  type InspectableComponentId,
+} from '../three/componentSpecs';
 import {
   detectWebGLCapabilities,
   getStoredRenderQuality,
@@ -10,7 +14,7 @@ import {
   resolveQualityProfile,
   type RenderQualityMode,
 } from '../three/renderQuality';
-import { VehicleScene } from '../three/VehicleScene';
+import { VehicleScene, type RenderStats } from '../three/VehicleScene';
 import {
   DIRECTION_LABELS,
   type CameraPreset,
@@ -133,10 +137,21 @@ export function Vehicle3D({
     () => resolveQualityProfile(qualityMode, capabilities),
     [qualityMode, capabilities],
   );
+  const [renderStats, setRenderStats] = useState<RenderStats | null>(null);
+  const [selectedComponent, setSelectedComponent] = useState<InspectableComponentId | null>(null);
 
   const handleQualityChange = useCallback((mode: RenderQualityMode) => {
     setQualityMode(mode);
+    setRenderStats(null);
     persistRenderQuality(mode);
+  }, []);
+
+  const handleSelectComponent = useCallback((id: InspectableComponentId) => {
+    setSelectedComponent((prev) => (prev === id ? null : id));
+  }, []);
+
+  const handleClearSelection = useCallback(() => {
+    setSelectedComponent(null);
   }, []);
 
   const effectiveDirection: MotorDirection =
@@ -146,6 +161,8 @@ export function Vehicle3D({
     snapshot.transmissionStatus === 'success' &&
     !snapshot.lastResponseOpaque &&
     snapshot.lastHttpStatus === 200;
+
+  const inspectedSpec = selectedComponent ? INSPECTABLE_COMPONENTS[selectedComponent] : null;
 
   const wheelStatePill = (label: string, state: 'forward' | 'reverse' | 'stop') => (
     <div className="flex items-center gap-1 rounded border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[10px]">
@@ -173,10 +190,28 @@ export function Vehicle3D({
             <Box className="h-3.5 w-3.5" />
           </div>
           <h2 className="text-[11px] font-semibold tracking-wider text-[var(--text-primary)] uppercase">
-            3D Rover Viewport
+            3D Rover Digital Twin
           </h2>
           <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-secondary)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--text-primary)]">
             CMD: {DIRECTION_LABELS[effectiveDirection]}
+          </span>
+          <span
+            data-testid="gpu-telemetry-pill"
+            className="hidden items-center gap-1 rounded border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[var(--text-secondary)] sm:inline-flex"
+            title="Live measured browser frame rate and active GPU rendering tier"
+          >
+            <Cpu className="h-3 w-3 text-[var(--accent)]" />
+            <span className="font-semibold text-[var(--text-primary)]">
+              {qualityProfile.label}
+            </span>
+            <span>·</span>
+            <span>
+              {!capabilities.supported
+                ? 'FALLBACK'
+                : renderStats
+                  ? `${renderStats.fps} FPS (${renderStats.frameTimeMs}ms)`
+                  : 'MEASURING...'}
+            </span>
           </span>
         </div>
 
@@ -187,7 +222,7 @@ export function Vehicle3D({
       </div>
 
       {/* Main 3D Canvas */}
-      <div className="relative min-h-[300px] flex-1 bg-[var(--bg-secondary)] transition-colors xl:min-h-0">
+      <div className="relative min-h-[320px] flex-1 bg-[var(--bg-secondary)] transition-colors xl:min-h-0">
         <WebGLErrorBoundary
           fallback={
             <WebGLFallbackView
@@ -208,7 +243,7 @@ export function Vehicle3D({
                 toneMapping: ACESFilmicToneMapping,
                 toneMappingExposure: 1.04,
               }}
-              camera={{ position: [1.88, 1.32, 2.08], fov: 42, near: 0.1, far: 60 }}
+              camera={{ position: [1.82, 1.26, 1.98], fov: 42, near: 0.1, far: 60 }}
             >
               <VehicleScene
                 commandedDirection={effectiveDirection}
@@ -219,7 +254,11 @@ export function Vehicle3D({
                 poseResetNonce={poseResetNonce}
                 theme={theme}
                 quality={qualityProfile}
+                selectedComponent={selectedComponent}
+                onSelectComponent={handleSelectComponent}
+                onClearSelection={handleClearSelection}
                 onTelemetryUpdate={onTelemetryUpdate}
+                onRenderStatsUpdate={setRenderStats}
               />
             </Canvas>
           ) : (
@@ -295,6 +334,52 @@ export function Vehicle3D({
             <span>Animation shows commanded differential drive (no encoders on ESP32).</span>
           </div>
         </div>
+
+        {/* Bottom-Right Component Inspection Card / Prompt (non-blocking to controls) */}
+        {inspectedSpec ? (
+          <aside
+            data-testid="component-inspector-panel"
+            className="absolute bottom-3 right-3 z-10 w-64 rounded border border-[var(--accent)]/60 bg-[var(--surface-panel)]/95 p-2.5 shadow-md sm:w-72"
+          >
+            <div className="mb-1.5 flex items-start justify-between gap-2 border-b border-[var(--border-hairline)] pb-1.5">
+              <div>
+                <div className="font-mono text-[9px] font-semibold tracking-wider text-[var(--accent-text)] uppercase">
+                  {inspectedSpec.subsystem}
+                </div>
+                <h3 className="text-xs font-bold text-[var(--text-primary)]">
+                  {inspectedSpec.name}
+                </h3>
+              </div>
+              <button
+                type="button"
+                data-testid="inspector-close-button"
+                aria-label="Close component inspector"
+                onClick={handleClearSelection}
+                className="rounded border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-0.5 text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            <dl className="space-y-1 font-mono text-[10px]">
+              {inspectedSpec.specs.map((row) => (
+                <div key={row.label} className="flex items-start justify-between gap-2">
+                  <dt className="shrink-0 text-[var(--text-secondary)]">{row.label}:</dt>
+                  <dd className="text-right font-medium text-[var(--text-primary)]">{row.value}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <p className="mt-1.5 border-t border-[var(--border-hairline)] pt-1 text-[9px] leading-snug text-[var(--text-secondary)]">
+              {inspectedSpec.note}
+            </p>
+          </aside>
+        ) : (
+          <div className="pointer-events-none absolute bottom-3 right-3 hidden items-center gap-1.5 rounded border border-[var(--border-hairline)] bg-[var(--surface-panel)]/95 px-2.5 py-1 font-mono text-[10px] text-[var(--text-secondary)] shadow-xs sm:flex">
+            <MousePointerClick className="h-3 w-3 text-[var(--accent)]" />
+            <span>Click any 3D module to inspect specs</span>
+          </div>
+        )}
 
         {/* Emergency Stop 3D Viewport Overlay */}
         {emergencyStopped && (
